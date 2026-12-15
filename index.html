@@ -1,359 +1,1303 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#080c14">
-  <title>AERO-DRIVE PFD</title>
-  <style>
-    :root {
-      --bg-dark: #080c14;
-      --panel-bg: #101722;
-      --border-color: #1e2d42;
-      --accent-cyan: #00e5ff;
-      --accent-green: #00e676;
-      --text-main: #ffffff;
-      --text-muted: #7a8fa6;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AERO-DRIVE PFD</title>
+<style>
+  :root {
+    --bg-dark: #070b12;
+    --panel-bg: #0c131f;
+    --border-color: #1e2d44;
+    --cyan: #00e5ff;
+    --green: #00e676;
+    --amber: #ffab00;
+    --red: #ff3d00;
+    --magenta: #e040fb;
+    --text-main: #f0f4f8;
+    --text-dim: #7a8fa6;
+  }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
 
-    html, body {
-      width: 100%;
-      /* 100dvh adapts dynamically to Safari's collapsible address bar AND Home Screen standalone mode */
-      height: 100dvh;
-      overflow: hidden;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow: hidden;
+    touch-action: manipulation;
+  }
 
-    /* Main Flex Container */
-    .app-container {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100%;
-      max-width: 500px;
-      margin: 0 auto;
-      /* Respect iOS Dynamic Island / Notch and Home Indicator safely */
-      padding-top: max(6px, env(safe-area-inset-top));
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
-      padding-left: max(8px, env(safe-area-inset-left));
-      padding-right: max(8px, env(safe-area-inset-right));
-      gap: 6px;
-    }
+  .app-container {
+    width: 100%;
+    max-width: 430px; /* iPhone 15 Pro portrait width */
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top, 12px) 10px env(safe-area-inset-bottom, 12px) 10px;
+    gap: 8px;
+    background: linear-gradient(180deg, #090f18 0%, #05080d 100%);
+  }
 
-    /* 1. Top Status Bar */
-    .top-bar {
-      flex: 0 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
+  /* Top Status Bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
 
-    .top-bar .title { color: var(--accent-cyan); }
-    .top-bar .gps-status { color: var(--accent-green); }
-    .top-bar .speed-limit {
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-    }
+  .brand { color: var(--cyan); }
+  .gps-status { color: var(--green); }
+  .gps-status.searching { color: var(--amber); }
+  .gps-status.error { color: var(--red); }
+  .mode-pill {
+    background: rgba(0, 229, 255, 0.12);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    color: var(--cyan);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
 
-    /* 2 & 3. Equal-Height Primary Flight Display (PFD) & Horizontal Situation Indicator (HSI) */
-    .instrument-panel {
-      flex: 1 1 0;       /* Forces exact 50/50 split of available vertical space */
-      min-height: 0;     /* Critical: allows flex item to shrink below intrinsic canvas height */
-      position: relative;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      overflow: hidden;
-    }
+  /* PFD Section */
+  .pfd-card {
+    position: relative;
+    flex: 1.32;
+    min-height: 260px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 
-    .instrument-panel canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+  #pfdCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
 
-    /* 4. Telemetry Row (G-Meter + 2x2 Readout Grid) */
-    .telemetry-section {
-      flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: 115px 1fr;
-      gap: 6px;
-      height: 115px; /* Compact fixed height so PFD & HSI maximize space */
-    }
+  /* HSI Compass + Map Section */
+  .hsi-card {
+    position: relative;
+    flex: 1.02;
+    min-height: 195px;
+    background: #070c14;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+  }
 
-    .g-meter-card, .stat-card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+  #mapCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
 
-    .g-meter-card {
-      position: relative;
-      align-items: center;
-    }
+  #hsiCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 2;
+    pointer-events: none;
+  }
 
-    .card-label {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
+  /* HSI Map Zoom Controls */
+  .hsi-zoom-controls {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: opacity 0.2s ease;
+  }
 
-    .g-meter-card .card-label {
-      position: absolute;
-      top: 5px;
-      left: 7px;
-    }
+  .hsi-zoom-controls.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 6px;
-    }
+  .zoom-btn {
+    width: 30px;
+    height: 28px;
+    background: rgba(7, 11, 18, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    color: var(--cyan);
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
 
-    .stat-value {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
+  .zoom-btn:active {
+    background: rgba(0, 229, 255, 0.25);
+    transform: scale(0.95);
+  }
 
-    .stat-unit {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--accent-cyan);
-    }
+  .zoom-readout {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-align: center;
+    background: rgba(7, 11, 18, 0.78);
+    border-radius: 4px;
+    padding: 1px 0;
+    letter-spacing: 0.3px;
+  }
 
-    /* 5. Bottom Control Row (Always Visible in Safari & Standalone PWA) */
-    .bottom-controls {
-      flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+  /* Bottom Telemetry & G-Force Grid */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 8px;
+    height: 120px;
+    flex-shrink: 0;
+  }
 
-    .ctrl-btn {
-      background: #131c2b;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      border-radius: 6px;
-      padding: 9px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
+  .gforce-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+  }
 
-    .ctrl-btn.active {
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-      background: rgba(0, 229, 255, 0.08);
-    }
+  #gCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
 
-    .ctrl-btn:active {
-      transform: scale(0.97);
-    }
-  </style>
+  .stats-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 7px 9px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(255,255,255,0.02);
+    border-radius: 6px;
+    padding: 4px 8px;
+    border-left: 2px solid var(--border-color);
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .stat-val {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+    margin-top: 1px;
+  }
+
+  .stat-unit {
+    font-size: 10px;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  /* Control Buttons (4 controls) */
+  .controls-bar {
+    display: grid;
+    grid-template-columns: 1.05fr 0.9fr 0.95fr 0.65fr;
+    gap: 6px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  button {
+    background: #111c2e;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  button:active {
+    transform: scale(0.97);
+    background: rgba(0, 229, 255, 0.2);
+  }
+
+  button.primary {
+    background: rgba(0, 229, 255, 0.15);
+  }
+
+  button.active-green {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(0, 230, 118, 0.14);
+  }
+
+  button.demo-active {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(255, 171, 0, 0.15);
+  }
+
+  button.reset-btn {
+    border-color: var(--border-color);
+    color: var(--text-dim);
+  }
+
+  /* Permission / Start Overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 13, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    text-align: center;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .overlay h1 {
+    color: var(--cyan);
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .overlay p {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 320px;
+    margin-bottom: 24px;
+  }
+
+  .overlay-btn {
+    width: 100%;
+    max-width: 280px;
+    height: 50px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    background: rgba(0, 229, 255, 0.2);
+  }
+
+  .overlay-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    max-width: 290px;
+  }
+</style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Top Header -->
-    <header class="top-bar">
-      <span class="title">AERO-DRIVE</span>
-      <span class="gps-status" id="gps-status">GPS: 3D FIX</span>
-      <span class="speed-limit">MY &bull; 110 KM/H</span>
-    </header>
 
-    <!-- Primary Flight Display (50% of remaining middle space) -->
-    <section class="instrument-panel" id="pfd-container">
-      <canvas id="pfd-canvas"></canvas>
-    </section>
+<div class="overlay" id="startOverlay">
+  <h1>AERO-DRIVE PFD</h1>
+  <p>Mount your phone in portrait view. Tap below to activate GPS speed (KM/H), Track-Up CARTO moving map, gyroscope attitude, and G-force sensors.</p>
+  <button class="overlay-btn" id="initSensorsBtn">ENGAGE SENSORS &amp; GPS</button>
+  <button class="overlay-btn reset-btn" id="initDemoBtn" style="height:42px; font-size:12px;">LAUNCH FLIGHT SIM DEMO MODE</button>
+  <div class="overlay-sub">Safety Notice: Always keep your eyes on the road and mount device securely before driving.</div>
+</div>
 
-    <!-- Horizontal Situation Indicator / Moving Map (50% of remaining middle space) -->
-    <section class="instrument-panel" id="hsi-container">
-      <canvas id="hsi-canvas"></canvas>
-    </section>
-
-    <!-- Telemetry & G-Meter -->
-    <section class="telemetry-section">
-      <div class="g-meter-card">
-        <span class="card-label">G-METER</span>
-        <canvas id="gmeter-canvas" width="90" height="90"></canvas>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="card-label">PEAK SPEED</span>
-          <div class="stat-value"><span id="peak-speed">0</span> <span class="stat-unit">KM/H</span></div>
-        </div>
-        <div class="stat-card">
-          <span class="card-label">TRIP DIST</span>
-          <div class="stat-value"><span id="trip-dist">0.0</span> <span class="stat-unit">KM</span></div>
-        </div>
-        <div class="stat-card">
-          <span class="card-label">PEAK G-LOAD</span>
-          <div class="stat-value"><span id="peak-g">1.00</span> <span class="stat-unit">G</span></div>
-        </div>
-        <div class="stat-card">
-          <span class="card-label">GPS ACC</span>
-          <div class="stat-value"><span id="gps-acc">4</span> <span class="stat-unit">M</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom Action Buttons -->
-    <footer class="bottom-controls">
-      <button class="ctrl-btn" id="btn-zero">&oplus; ZERO</button>
-      <button class="ctrl-btn active" id="btn-map">MAP: ON</button>
-      <button class="ctrl-btn" id="btn-sim">SIM: OFF</button>
-      <button class="ctrl-btn" id="btn-rst">RST</button>
-    </footer>
+<div class="app-container">
+  <!-- Top Annunciator Bar -->
+  <div class="top-bar">
+    <span class="brand">AERO-DRIVE</span>
+    <span class="gps-status searching" id="gpsStatus">GPS: ACQUIRING</span>
+    <span class="mode-pill" id="modePill">MY • 110 KM/H</span>
   </div>
 
-  <script>
-    // --- Canvas DPI & Dynamic Flex Resize Handler ---
-    function setupResponsiveCanvas(containerId, canvasId, drawCallback) {
-      const container = document.getElementById(containerId);
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
+  <!-- Primary Flight Display (Attitude + MY KM/H Tape + Elevation Tape) -->
+  <div class="pfd-card">
+    <canvas id="pfdCanvas"></canvas>
+  </div>
 
-      const observer = new ResizeObserver(entries => {
-        for (const entry of entries) {
-          const { width, height } = entry.contentRect;
-          if (width === 0 || height === 0) continue;
+  <!-- Horizontal Situation Indicator + Track-Up Map Overlay + Zoom Buttons -->
+  <div class="hsi-card">
+    <canvas id="mapCanvas"></canvas>
+    <canvas id="hsiCanvas"></canvas>
+    <div class="hsi-zoom-controls" id="zoomControls">
+      <button class="zoom-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
+      <div class="zoom-readout" id="zoomLevelLabel">Z15</div>
+      <button class="zoom-btn" id="zoomOutBtn" aria-label="Zoom Out">−</button>
+    </div>
+  </div>
 
-          const dpr = window.devicePixelRatio || 1;
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  <!-- G-Force & Trip Telemetry -->
+  <div class="bottom-grid">
+    <div class="gforce-card">
+      <canvas id="gCanvas"></canvas>
+    </div>
+    <div class="stats-card">
+      <div class="stat-box">
+        <span class="stat-label">Peak Speed</span>
+        <div class="stat-val"><span id="peakSpeed">0</span> <span class="stat-unit">KM/H</span></div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Trip Dist</span>
+        <div class="stat-val"><span id="tripDist">0.0</span> <span class="stat-unit">KM</span></div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Peak G-Load</span>
+        <div class="stat-val"><span id="peakG">1.00</span> <span class="stat-unit">G</span></div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">GPS Acc</span>
+        <div class="stat-val"><span id="gpsAcc">--</span> <span class="stat-unit">M</span></div>
+      </div>
+    </div>
+  </div>
 
-          drawCallback(ctx, width, height);
+  <!-- Action Controls -->
+  <div class="controls-bar">
+    <button class="primary" id="calGyroBtn">⊕ ZERO</button>
+    <button class="active-green" id="mapToggleBtn">MAP: ON</button>
+    <button id="demoToggleBtn">SIM: OFF</button>
+    <button class="reset-btn" id="resetTripBtn">RST</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // CARTO Dark Matter API Key
+  const CARTO_API_KEY = 'cb1_5qfn_1_10293b1a7aacae2a62d03bec';
+
+  // Default coordinates centered near Petaling Jaya / Federal Highway for Demo Mode
+  const DEFAULT_LAT = 3.1073;
+  const DEFAULT_LON = 101.6067;
+
+  // State Variables
+  const state = {
+    lat: DEFAULT_LAT,
+    lon: DEFAULT_LON,
+    hasRealGps: false,
+    speedKmh: 0,
+    targetSpeedKmh: 0,
+    altitudeM: 0,
+    targetAltitudeM: 0,
+    vsiMs: 0,
+    heading: 0,
+    targetHeading: 0,
+    rawPitch: 0,
+    rawRoll: 0,
+    zeroPitch: 75,
+    zeroRoll: 0,
+    pitch: 0,
+    roll: 0,
+    latG: 0,
+    longG: 0,
+    peakG: 1.0,
+    peakSpeed: 0,
+    tripKm: 0,
+    gpsAccuracy: null,
+    lastCoords: null,
+    lastAlt: null,
+    lastAltTime: null,
+    demoMode: false,
+    mapEnabled: true,
+    mapZoom: 15,
+    minZoom: 11,
+    maxZoom: 18,
+    sensorsActive: false
+  };
+
+  // DOM Elements
+  const pfdCanvas = document.getElementById('pfdCanvas');
+  const mapCanvas = document.getElementById('mapCanvas');
+  const hsiCanvas = document.getElementById('hsiCanvas');
+  const gCanvas = document.getElementById('gCanvas');
+
+  const pfdCtx = pfdCanvas.getContext('2d');
+  const mapCtx = mapCanvas.getContext('2d');
+  const hsiCtx = hsiCanvas.getContext('2d');
+  const gCtx = gCanvas.getContext('2d');
+
+  const gpsStatusEl = document.getElementById('gpsStatus');
+  const peakSpeedEl = document.getElementById('peakSpeed');
+  const tripDistEl = document.getElementById('tripDist');
+  const peakGEl = document.getElementById('peakG');
+  const gpsAccEl = document.getElementById('gpsAcc');
+  const demoToggleBtn = document.getElementById('demoToggleBtn');
+  const mapToggleBtn = document.getElementById('mapToggleBtn');
+  const calGyroBtn = document.getElementById('calGyroBtn');
+  const resetTripBtn = document.getElementById('resetTripBtn');
+  const startOverlay = document.getElementById('startOverlay');
+  const zoomControlsEl = document.getElementById('zoomControls');
+  const zoomLevelLabelEl = document.getElementById('zoomLevelLabel');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+
+  // Tile Cache (CARTO Dark Matter with API Key)
+  const tileCache = new Map();
+  const MAX_CACHE = 96;
+
+  function getMapTile(z, x, y) {
+    const maxTile = Math.pow(2, z);
+    const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+    if (y < 0 || y >= maxTile) return null;
+
+    const key = `${z}/${wrappedX}/${y}`;
+    if (tileCache.has(key)) {
+      return tileCache.get(key);
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const sub = ['a', 'b', 'c', 'd'][(wrappedX + y) % 4];
+    img.src = `https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png?key=${encodeURIComponent(CARTO_API_KEY)}`;
+    const entry = { img, loaded: false, error: false };
+    img.onload = () => { entry.loaded = true; };
+    img.onerror = () => { entry.error = true; };
+
+    if (tileCache.size >= MAX_CACHE) {
+      const firstKey = tileCache.keys().next().value;
+      tileCache.delete(firstKey);
+    }
+    tileCache.set(key, entry);
+    return entry;
+  }
+
+  // Convert Lat/Lon to Web Mercator continuous tile coordinates
+  function latLonToTileCoords(lat, lon, zoom) {
+    const n = Math.pow(2, zoom);
+    const x = ((lon + 180) / 360) * n;
+    const latRad = (lat * Math.PI) / 180;
+    const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    return { x, y };
+  }
+
+  // Resize Canvases for Retina DPR
+  function resizeCanvases() {
+    const dpr = window.devicePixelRatio || 1;
+    [pfdCanvas, mapCanvas, hsiCanvas, gCanvas].forEach(c => {
+      const rect = c.getBoundingClientRect();
+      c.width = rect.width * dpr;
+      c.height = rect.height * dpr;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+  }
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+
+  // Haversine distance in KM
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // Request iOS 13+ Motion & Orientation Permissions + Geolocation
+  async function startSensors(useDemo = false) {
+    startOverlay.classList.add('hidden');
+    resizeCanvases();
+
+    if (useDemo) {
+      toggleDemoMode(true);
+      return;
+    }
+
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm === 'granted') {
+          window.addEventListener('deviceorientation', handleOrientation);
         }
-      });
-
-      observer.observe(container);
+      } catch (e) {}
+    } else {
+      window.addEventListener('deviceorientation', handleOrientation);
     }
 
-    // --- Placeholder Renderers (Replace with your existing PFD/HSI/G-Meter draw loops) ---
-    function drawPFD(ctx, w, h) {
-      const halfH = h / 2;
-      // Sky & Ground
-      ctx.fillStyle = '#1565c0';
-      ctx.fillRect(0, 0, w, halfH);
-      ctx.fillStyle = '#5d3a1a';
-      ctx.fillRect(0, halfH, w, halfH);
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try {
+        const perm = await DeviceMotionEvent.requestPermission();
+        if (perm === 'granted') {
+          window.addEventListener('devicemotion', handleMotion);
+        }
+      } catch (e) {}
+    } else {
+      window.addEventListener('devicemotion', handleMotion);
+    }
 
-      // Horizon Line
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
+    if ('geolocation' in navigator) {
+      navigator.geolocation.watchPosition(
+        handlePosition,
+        handlePositionError,
+        { enableHighAccuracy: true, maximumAge: 500, timeout: 10000 }
+      );
+    } else {
+      gpsStatusEl.textContent = 'GPS: UNSUPPORTED';
+      gpsStatusEl.className = 'gps-status error';
+    }
+
+    if ('wakeLock' in navigator) {
+      try { await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+
+    state.sensorsActive = true;
+    setTimeout(calibrateGyro, 600);
+  }
+
+  function handleOrientation(e) {
+    if (state.demoMode) return;
+    if (e.beta !== null && e.gamma !== null) {
+      state.rawPitch = e.beta;
+      state.rawRoll = e.gamma;
+    }
+    if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+      if (state.speedKmh < 5) {
+        state.targetHeading = e.webkitCompassHeading;
+      }
+    }
+  }
+
+  function handleMotion(e) {
+    if (state.demoMode) return;
+    const acc = e.acceleration;
+    if (acc && acc.x !== null && acc.y !== null) {
+      const gX = acc.x / 9.81;
+      const gZ = (acc.z || 0) / 9.81;
+      state.latG = state.latG * 0.7 + gX * 0.3;
+      state.longG = state.longG * 0.7 + gZ * 0.3;
+
+      const totalG = Math.sqrt(1 + state.latG * state.latG + state.longG * state.longG);
+      if (totalG > state.peakG && totalG < 4.0) {
+        state.peakG = totalG;
+        peakGEl.textContent = state.peakG.toFixed(2);
+      }
+    }
+  }
+
+  function handlePosition(pos) {
+    if (state.demoMode) return;
+    const c = pos.coords;
+    state.lat = c.latitude;
+    state.lon = c.longitude;
+    state.hasRealGps = true;
+
+    gpsStatusEl.textContent = 'GPS: 3D FIX';
+    gpsStatusEl.className = 'gps-status';
+
+    if (c.accuracy !== null) {
+      state.gpsAccuracy = Math.round(c.accuracy);
+      gpsAccEl.textContent = state.gpsAccuracy;
+    }
+
+    if (c.speed !== null && c.speed >= 0) {
+      state.targetSpeedKmh = c.speed * 3.6;
+      if (state.targetSpeedKmh > state.peakSpeed) {
+        state.peakSpeed = Math.round(state.targetSpeedKmh);
+        peakSpeedEl.textContent = state.peakSpeed;
+      }
+    }
+
+    if (c.altitude !== null) {
+      state.targetAltitudeM = c.altitude;
+      const now = Date.now();
+      if (state.lastAlt !== null && state.lastAltTime !== null) {
+        const dt = (now - state.lastAltTime) / 1000;
+        if (dt > 0.5) {
+          const rawVsi = (c.altitude - state.lastAlt) / dt;
+          state.vsiMs = state.vsiMs * 0.7 + rawVsi * 0.3;
+        }
+      }
+      state.lastAlt = c.altitude;
+      state.lastAltTime = now;
+    }
+
+    if (c.heading !== null && !isNaN(c.heading) && state.targetSpeedKmh >= 5) {
+      state.targetHeading = c.heading;
+    }
+
+    if (state.lastCoords && c.accuracy < 35) {
+      const dist = haversineKm(state.lastCoords.lat, state.lastCoords.lon, c.latitude, c.longitude);
+      if (dist > 0.003 && dist < 1.0) {
+        state.tripKm += dist;
+        tripDistEl.textContent = state.tripKm.toFixed(1);
+      }
+    }
+    state.lastCoords = { lat: c.latitude, lon: c.longitude };
+  }
+
+  function handlePositionError() {
+    if (state.demoMode) return;
+    gpsStatusEl.textContent = 'GPS: NO SIGNAL';
+    gpsStatusEl.className = 'gps-status error';
+  }
+
+  function calibrateGyro() {
+    state.zeroPitch = state.rawPitch;
+    state.zeroRoll = state.rawRoll;
+    calGyroBtn.style.background = 'rgba(0, 230, 118, 0.25)';
+    calGyroBtn.style.borderColor = '#00e676';
+    calGyroBtn.style.color = '#00e676';
+    setTimeout(() => {
+      calGyroBtn.style.background = '';
+      calGyroBtn.style.borderColor = '';
+      calGyroBtn.style.color = '';
+    }, 500);
+  }
+
+  function toggleDemoMode(forceState) {
+    state.demoMode = typeof forceState === 'boolean' ? forceState : !state.demoMode;
+    if (state.demoMode) {
+      demoToggleBtn.textContent = 'SIM: ON';
+      demoToggleBtn.classList.add('demo-active');
+      gpsStatusEl.textContent = 'SIM: ACTIVE';
+      gpsStatusEl.className = 'gps-status searching';
+      gpsAccEl.textContent = '3';
+      if (!state.hasRealGps) {
+        state.lat = DEFAULT_LAT;
+        state.lon = DEFAULT_LON;
+      }
+    } else {
+      demoToggleBtn.textContent = 'SIM: OFF';
+      demoToggleBtn.classList.remove('demo-active');
+      gpsStatusEl.textContent = state.hasRealGps ? 'GPS: 3D FIX' : 'GPS: ACQUIRING';
+      gpsStatusEl.className = state.hasRealGps ? 'gps-status' : 'gps-status searching';
+    }
+  }
+
+  function toggleMap() {
+    state.mapEnabled = !state.mapEnabled;
+    if (state.mapEnabled) {
+      mapToggleBtn.textContent = 'MAP: ON';
+      mapToggleBtn.classList.add('active-green');
+      mapToggleBtn.classList.remove('reset-btn');
+      zoomControlsEl.classList.remove('hidden');
+    } else {
+      mapToggleBtn.textContent = 'MAP: OFF';
+      mapToggleBtn.classList.remove('active-green');
+      mapToggleBtn.classList.add('reset-btn');
+      zoomControlsEl.classList.add('hidden');
+    }
+  }
+
+  function changeMapZoom(delta) {
+    state.mapZoom = Math.max(state.minZoom, Math.min(state.maxZoom, state.mapZoom + delta));
+    zoomLevelLabelEl.textContent = `Z${state.mapZoom}`;
+  }
+
+  // Event Listeners
+  document.getElementById('initSensorsBtn').addEventListener('click', () => startSensors(false));
+  document.getElementById('initDemoBtn').addEventListener('click', () => startSensors(true));
+  calGyroBtn.addEventListener('click', calibrateGyro);
+  mapToggleBtn.addEventListener('click', toggleMap);
+  zoomInBtn.addEventListener('click', () => changeMapZoom(1));
+  zoomOutBtn.addEventListener('click', () => changeMapZoom(-1));
+  demoToggleBtn.addEventListener('click', () => toggleDemoMode());
+  resetTripBtn.addEventListener('click', () => {
+    state.tripKm = 0;
+    state.peakSpeed = 0;
+    state.peakG = 1.0;
+    tripDistEl.textContent = '0.0';
+    peakSpeedEl.textContent = '0';
+    peakGEl.textContent = '1.00';
+  });
+
+  function lerpAngle(a, b, t) {
+    let diff = ((b - a + 540) % 360) - 180;
+    return (a + diff * t + 360) % 360;
+  }
+
+  // Update Simulation & Smoothing
+  let demoTime = 0;
+  function updateState(dt) {
+    if (state.demoMode) {
+      demoTime += dt;
+      // Simulate cruising between 92 and 136 km/h to showcase Malaysian speed bands
+      state.targetSpeedKmh = 112 + Math.sin(demoTime * 0.45) * 24;
+      state.targetAltitudeM = 45 + Math.sin(demoTime * 0.25) * 14;
+      state.vsiMs = Math.cos(demoTime * 0.25) * 1.4;
+      state.targetHeading = (68 + Math.sin(demoTime * 0.18) * 32 + 360) % 360;
+
+      // Advance simulated lat/lon along heading so moving map scrolls live
+      const distKm = (state.speedKmh / 3600) * dt;
+      const hdgRad = (state.heading * Math.PI) / 180;
+      state.lat += (distKm / 111.32) * Math.cos(hdgRad);
+      state.lon += (distKm / (111.32 * Math.cos((state.lat * Math.PI) / 180))) * Math.sin(hdgRad);
+
+      const simRoll = Math.sin(demoTime * 0.55) * 8.5;
+      const simPitch = Math.cos(demoTime * 0.35) * 3.2;
+      state.pitch += (simPitch - state.pitch) * 0.12;
+      state.roll += (simRoll - state.roll) * 0.12;
+      state.latG = -(simRoll / 22);
+      state.longG = Math.cos(demoTime * 0.4) * 0.18;
+
+      state.tripKm += distKm;
+      tripDistEl.textContent = state.tripKm.toFixed(1);
+      if (state.speedKmh > state.peakSpeed) {
+        state.peakSpeed = Math.round(state.speedKmh);
+        peakSpeedEl.textContent = state.peakSpeed;
+      }
+      const gTot = Math.sqrt(1 + state.latG*state.latG + state.longG*state.longG);
+      if (gTot > state.peakG) {
+        state.peakG = gTot;
+        peakGEl.textContent = state.peakG.toFixed(2);
+      }
+    } else {
+      const targetPitch = Math.max(-30, Math.min(30, state.rawPitch - state.zeroPitch));
+      const targetRoll = Math.max(-45, Math.min(45, state.rawRoll - state.zeroRoll));
+      state.pitch += (targetPitch - state.pitch) * 0.18;
+      state.roll += (targetRoll - state.roll) * 0.18;
+    }
+
+    state.speedKmh += (state.targetSpeedKmh - state.speedKmh) * 0.15;
+    state.altitudeM += (state.targetAltitudeM - state.altitudeM) * 0.15;
+    state.heading = lerpAngle(state.heading, state.targetHeading, 0.12);
+  }
+
+  // DRAW 1: Primary Flight Display (Artificial Horizon + MY KM/H Tape + Elevation Tape)
+  function drawPFD() {
+    const w = pfdCanvas.clientWidth;
+    const h = pfdCanvas.clientHeight;
+    const ctx = pfdCtx;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const tapeW = 64;
+
+    // 1. Artificial Horizon
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((-state.roll * Math.PI) / 180);
+
+    const pitchPxPerDeg = h / 46;
+    const pitchOffset = state.pitch * pitchPxPerDeg;
+
+    const skyGrad = ctx.createLinearGradient(0, -h, 0, pitchOffset);
+    skyGrad.addColorStop(0, '#0a254d');
+    skyGrad.addColorStop(1, '#1d6ce0');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(-w * 1.5, -h * 1.5, w * 3, h * 1.5 + pitchOffset);
+
+    const gndGrad = ctx.createLinearGradient(0, pitchOffset, 0, h);
+    gndGrad.addColorStop(0, '#734b2c');
+    gndGrad.addColorStop(1, '#362010');
+    ctx.fillStyle = gndGrad;
+    ctx.fillRect(-w * 1.5, pitchOffset, w * 3, h * 1.5);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-w * 1.5, pitchOffset);
+    ctx.lineTo(w * 1.5, pitchOffset);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 10px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    for (let deg = -20; deg <= 20; deg += 5) {
+      if (deg === 0) continue;
+      const y = pitchOffset - deg * pitchPxPerDeg;
+      if (Math.abs(y) > h * 0.42) continue;
+      const ladderW = deg % 10 === 0 ? 34 : 18;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(0, halfH);
-      ctx.lineTo(w, halfH);
+      ctx.moveTo(-ladderW, y);
+      ctx.lineTo(ladderW, y);
       ctx.stroke();
 
-      // Center Pitch/Roll Label
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-      ctx.fillRect(w / 2 - 75, h - 24, 150, 18);
-      ctx.fillStyle = '#00e5ff';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('PITCH +0.0°  ROLL 0.0°', w / 2, h - 11);
+      if (deg % 10 === 0) {
+        const label = (deg > 0 ? '+' : '') + deg + '°';
+        ctx.fillText(label, -ladderW - 5, y);
+        ctx.textAlign = 'left';
+        ctx.fillText(label, ladderW + 5, y);
+        ctx.textAlign = 'right';
+      }
     }
+    ctx.restore();
 
-    function drawHSI(ctx, w, h) {
-      ctx.fillStyle = '#0d1520';
-      ctx.fillRect(0, 0, w, h);
+    // 2. Bank Angle Arc
+    const bankR = Math.min(w * 0.32, h * 0.38);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, bankR, (-135 * Math.PI)/180, (-45 * Math.PI)/180);
+    ctx.stroke();
 
-      const cx = w / 2;
-      const cy = h / 2 + 6;
-      const radius = Math.min(w, h) * 0.38;
-
-      // Compass Ring
-      ctx.strokeStyle = '#3a506b';
-      ctx.lineWidth = 2;
+    [-45, -30, -20, -10, 0, 10, 20, 30, 45].forEach(ang => {
+      const rad = ((ang - 90) * Math.PI) / 180;
+      const tickLen = ang % 30 === 0 ? 8 : 5;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.moveTo(Math.cos(rad) * bankR, Math.sin(rad) * bankR);
+      ctx.lineTo(Math.cos(rad) * (bankR + tickLen), Math.sin(rad) * (bankR + tickLen));
       ctx.stroke();
-
-      // Heading Box
-      ctx.fillStyle = '#080c14';
-      ctx.strokeStyle = '#00e5ff';
-      ctx.fillRect(cx - 24, 6, 48, 20);
-      ctx.strokeRect(cx - 24, 6, 48, 20);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('261°', cx, 20);
-    }
-
-    function drawGMeter() {
-      const canvas = document.getElementById('gmeter-canvas');
-      const ctx = canvas.getContext('2d');
-      const cx = 45, cy = 48;
-
-      ctx.clearRect(0, 0, 90, 90);
-      ctx.strokeStyle = '#25364d';
-      ctx.lineWidth = 1;
-
-      [16, 32].forEach(r => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-
-      ctx.beginPath();
-      ctx.moveTo(cx - 34, cy); ctx.lineTo(cx + 34, cy);
-      ctx.moveTo(cx, cy - 34); ctx.lineTo(cx, cy + 34);
-      ctx.stroke();
-
-      // G-Dot
-      ctx.fillStyle = '#00e5ff';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Initialize observers & UI toggles
-    setupResponsiveCanvas('pfd-container', 'pfd-canvas', drawPFD);
-    setupResponsiveCanvas('hsi-container', 'hsi-canvas', drawHSI);
-    drawGMeter();
-
-    document.getElementById('btn-map').addEventListener('click', function () {
-      this.classList.toggle('active');
-      this.textContent = this.classList.contains('active') ? 'MAP: ON' : 'MAP: OFF';
     });
 
-    document.getElementById('btn-sim').addEventListener('click', function () {
-      this.classList.toggle('active');
-      this.textContent = this.classList.contains('active') ? 'SIM: ON' : 'SIM: OFF';
+    ctx.save();
+    ctx.rotate((-state.roll * Math.PI) / 180);
+    ctx.fillStyle = '#00e5ff';
+    ctx.beginPath();
+    ctx.moveTo(0, -bankR + 2);
+    ctx.lineTo(-6, -bankR + 11);
+    ctx.lineTo(6, -bankR + 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // 3. Fixed Vehicle Reference Symbol
+    ctx.strokeStyle = '#ffab00';
+    ctx.fillStyle = '#ffab00';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 46, cy);
+    ctx.lineTo(cx - 16, cy);
+    ctx.lineTo(cx - 16, cy + 7);
+    ctx.moveTo(cx + 46, cy);
+    ctx.lineTo(cx + 16, cy);
+    ctx.lineTo(cx + 16, cy + 7);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pitch & Roll Digital Readout Pill
+    ctx.fillStyle = 'rgba(7, 11, 18, 0.72)';
+    ctx.fillRect(cx - 64, h - 26, 128, 20);
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = '700 10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    const pSign = state.pitch >= 0 ? '+' : '';
+    ctx.fillText(`PITCH ${pSign}${state.pitch.toFixed(1)}°   ROLL ${state.roll.toFixed(1)}°`, cx, h - 13);
+
+    // 4. LEFT TAPE: Malaysian Highway Thresholds (Green <=110, Amber 110-130, Red 130+)
+    drawTape(ctx, 0, 0, tapeW, h, state.speedKmh, 10, 3.2, 'KM/H', true);
+
+    // 5. RIGHT TAPE: Elevation in Meters
+    drawTape(ctx, w - tapeW, 0, tapeW, h, state.altitudeM, 10, 3.2, 'ELEV M', false);
+  }
+
+  function drawTape(ctx, x, y, w, h, val, step, pxPerUnit, unitLabel, isLeft) {
+    const cy = h / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(7, 11, 18, 0.72)';
+    ctx.fillRect(x, y, w, h);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(isLeft ? x + w : x, 0);
+    ctx.lineTo(isLeft ? x + w : x, h);
+    ctx.stroke();
+
+    if (isLeft) {
+      const y0 = cy - (0 - val) * pxPerUnit;
+      const y110 = cy - (110 - val) * pxPerUnit;
+      const y130 = cy - (130 - val) * pxPerUnit;
+
+      ctx.fillStyle = '#00e676';
+      ctx.fillRect(x + w - 4, y110, 4, Math.max(0, y0 - y110));
+
+      ctx.fillStyle = '#ffab00';
+      ctx.fillRect(x + w - 4, y130, 4, Math.max(0, y110 - y130));
+
+      ctx.fillStyle = '#ff3d00';
+      ctx.fillRect(x + w - 4, -500, 4, Math.max(0, y130 + 500));
+    }
+
+    const minVal = Math.floor((val - h / (2 * pxPerUnit)) / (step / 2)) * (step / 2);
+    const maxVal = Math.ceil((val + h / (2 * pxPerUnit)) / (step / 2)) * (step / 2);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 11px -apple-system, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = isLeft ? 'right' : 'left';
+
+    for (let v = minVal; v <= maxVal; v += step / 2) {
+      if (isLeft && v < 0) continue;
+      const ty = cy - (v - val) * pxPerUnit;
+      const isMajor = v % step === 0;
+      const tickW = isMajor ? 10 : 5;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (isLeft) {
+        ctx.moveTo(x + w - 4, ty);
+        ctx.lineTo(x + w - 4 - tickW, ty);
+      } else {
+        ctx.moveTo(x, ty);
+        ctx.lineTo(x + tickW, ty);
+      }
+      ctx.stroke();
+
+      if (isMajor) {
+        const textX = isLeft ? x + w - 17 : x + 13;
+        ctx.fillText(Math.round(v).toString(), textX, ty);
+      }
+    }
+
+    const boxH = 34;
+    let boxBorder = '#00e5ff';
+    let numColor = '#ffffff';
+    if (isLeft) {
+      if (val >= 130) {
+        boxBorder = '#ff3d00';
+        numColor = '#ff5252';
+      } else if (val > 110) {
+        boxBorder = '#ffab00';
+        numColor = '#ffd740';
+      }
+    }
+
+    ctx.fillStyle = '#05080d';
+    ctx.strokeStyle = boxBorder;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.rect(x + 2, cy - boxH / 2, w - 4, boxH);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = numColor;
+    ctx.font = '800 17px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.round(val).toString(), x + w / 2, cy + 1);
+
+    ctx.fillStyle = '#070b12';
+    ctx.fillRect(x, h - 18, w, 18);
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = '700 9px -apple-system, sans-serif';
+    ctx.fillText(unitLabel, x + w / 2, h - 9);
+
+    ctx.restore();
+  }
+
+  // DRAW 2A: Track-Up Moving Map Overlay (CARTO Dark Matter Tiles)
+  function drawMapLayer() {
+    const w = mapCanvas.clientWidth;
+    const h = mapCanvas.clientHeight;
+    const ctx = mapCtx;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!state.mapEnabled) return;
+
+    const cx = w / 2;
+    const cy = h / 2 + 8;
+    const tileSize = 256;
+    const zoom = state.mapZoom;
+    const centerTile = latLonToTileCoords(state.lat, state.lon, zoom);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Rotate map by -heading for true aviation Track-Up view
+    ctx.rotate((-state.heading * Math.PI) / 180);
+    ctx.globalAlpha = 0.72;
+
+    const baseTileX = Math.floor(centerTile.x);
+    const baseTileY = Math.floor(centerTile.y);
+    const fracX = (centerTile.x - baseTileX) * tileSize;
+    const fracY = (centerTile.y - baseTileY) * tileSize;
+
+    // Draw 3x3 tile grid around current position to cover full rotation
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const tile = getMapTile(zoom, baseTileX + dx, baseTileY + dy);
+        const drawX = dx * tileSize - fracX;
+        const drawY = dy * tileSize - fracY;
+        if (tile && tile.loaded) {
+          ctx.drawImage(tile.img, drawX, drawY, tileSize, tileSize);
+        }
+      }
+    }
+    ctx.restore();
+
+    // Subtle radial vignette so compass ticks & numbers remain high-contrast
+    const vig = ctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.22, cx, cy, Math.max(w, h) * 0.65);
+    vig.addColorStop(0, 'rgba(7, 12, 20, 0.12)');
+    vig.addColorStop(0.75, 'rgba(7, 12, 20, 0.52)');
+    vig.addColorStop(1, 'rgba(7, 12, 20, 0.86)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // DRAW 2B: Horizontal Situation Indicator (HSI Compass Rose over Map)
+  function drawHSI() {
+    const w = hsiCanvas.clientWidth;
+    const h = hsiCanvas.clientHeight;
+    const ctx = hsiCtx;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2 + 8;
+    const r = Math.min(w * 0.35, h * 0.42);
+
+    if (state.mapEnabled) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(7, 11, 18, 0.65)';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Top Heading Digital Box
+    const hdgInt = Math.round(state.heading) % 360;
+    const hdgStr = String(hdgInt).padStart(3, '0') + '°';
+    ctx.fillStyle = 'rgba(5, 8, 13, 0.9)';
+    ctx.strokeStyle = '#00e5ff';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(cx - 28, 6, 56, 20);
+    ctx.strokeRect(cx - 28, 6, 56, 20);
+
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = '800 13px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(hdgStr, cx, 16);
+
+    // Lubber Triangle
+    ctx.fillStyle = '#ffab00';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r - 2);
+    ctx.lineTo(cx - 5, cy - r - 9);
+    ctx.lineTo(cx + 5, cy - r - 9);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rotating Compass Rose
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((-state.heading * Math.PI) / 180);
+
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const cardinals = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let deg = 0; deg < 360; deg += 5) {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      const isMajor = deg % 30 === 0;
+      const isMed = deg % 10 === 0;
+      const len = isMajor ? 9 : isMed ? 6 : 3;
+
+      ctx.strokeStyle = isMajor ? '#ffffff' : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = isMajor ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(rad) * (r - len), Math.sin(rad) * (r - len));
+      ctx.lineTo(Math.cos(rad) * r, Math.sin(rad) * r);
+      ctx.stroke();
+
+      if (isMajor) {
+        ctx.save();
+        const tx = Math.cos(rad) * (r - 19);
+        const ty = Math.sin(rad) * (r - 19);
+        ctx.translate(tx, ty);
+        ctx.rotate((deg * Math.PI) / 180);
+        if (cardinals[deg]) {
+          ctx.fillStyle = deg === 0 ? '#ff3d00' : '#00e5ff';
+          ctx.font = '800 12px -apple-system, sans-serif';
+          ctx.fillText(cardinals[deg], 0, 0);
+        } else {
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = '700 10px -apple-system, sans-serif';
+          ctx.fillText((deg / 10).toString(), 0, 0);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Magenta Course / Track Line
+    ctx.strokeStyle = '#e040fb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -r + 28);
+    ctx.lineTo(0, r - 28);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Fixed Center Aircraft Icon
+    ctx.save();
+    ctx.strokeStyle = '#05080d';
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 12);
+    ctx.lineTo(cx + 3, cy - 4);
+    ctx.lineTo(cx + 12, cy + 2);
+    ctx.lineTo(cx + 12, cy + 5);
+    ctx.lineTo(cx + 3, cy + 3);
+    ctx.lineTo(cx + 3, cy + 10);
+    ctx.lineTo(cx + 7, cy + 13);
+    ctx.lineTo(cx - 7, cy + 13);
+    ctx.lineTo(cx - 3, cy + 10);
+    ctx.lineTo(cx - 3, cy + 3);
+    ctx.lineTo(cx - 12, cy + 5);
+    ctx.lineTo(cx - 12, cy + 2);
+    ctx.lineTo(cx - 3, cy - 4);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+
+    // Corner Data Readouts
+    ctx.fillStyle = 'rgba(7, 11, 18, 0.72)';
+    ctx.fillRect(6, 6, 76, 32);
+    ctx.fillRect(w - 82, 6, 76, 32);
+
+    ctx.textAlign = 'left';
+    ctx.font = '700 9px -apple-system, sans-serif';
+    ctx.fillStyle = '#7a8fa6';
+    ctx.fillText('GS', 11, 16);
+    ctx.fillStyle = '#00e676';
+    ctx.font = '700 12px -apple-system, sans-serif';
+    ctx.fillText(`${Math.round(state.speedKmh)} KM/H`, 11, 30);
+
+    ctx.textAlign = 'right';
+    ctx.font = '700 9px -apple-system, sans-serif';
+    ctx.fillStyle = '#7a8fa6';
+    ctx.fillText('VSI', w - 11, 16);
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = '700 12px -apple-system, sans-serif';
+    const vsiSign = state.vsiMs >= 0 ? '+' : '';
+    ctx.fillText(`${vsiSign}${state.vsiMs.toFixed(1)} m/s`, w - 11, 30);
+
+    if (state.mapEnabled) {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '500 8px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('© OSM © CARTO', w - 8, h - 6);
+    }
+  }
+
+  // DRAW 3: G-Force Meter
+  function drawGForce() {
+    const w = gCanvas.clientWidth;
+    const h = gCanvas.clientHeight;
+    const ctx = gCtx;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2 + 5;
+    const maxR = Math.min(w, h) * 0.36;
+
+    ctx.fillStyle = '#7a8fa6';
+    ctx.font = '700 9px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('G-METER', 8, 13);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 1;
+    [0.5, 1.0].forEach(ring => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * ring, 0, Math.PI * 2);
+      ctx.stroke();
     });
-  </script>
+
+    ctx.beginPath();
+    ctx.moveTo(cx - maxR, cy);
+    ctx.lineTo(cx + maxR, cy);
+    ctx.moveTo(cx, cy - maxR);
+    ctx.lineTo(cx, cy + maxR);
+    ctx.stroke();
+
+    const clampG = (g) => Math.max(-1.2, Math.min(1.2, g));
+    const gx = cx + clampG(state.latG) * maxR;
+    const gy = cy - clampG(state.longG) * maxR;
+
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.28)';
+    ctx.beginPath();
+    ctx.arc(gx, gy, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#00e5ff';
+    ctx.beginPath();
+    ctx.arc(gx, gy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Main Animation Loop
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    updateState(dt);
+    drawPFD();
+    drawMapLayer();
+    drawHSI();
+    drawGForce();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
