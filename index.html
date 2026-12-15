@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>AERO-DRIVE PFD v2 (KM/H + CARTO MAP)</title>
+<title>AERO-DRIVE PFD v2.1 (KM/H + CARTO MAP ZOOM)</title>
 <style>
   :root {
     --bg-dark: #070b12;
@@ -124,6 +124,56 @@
     height: 100%;
     display: block;
     z-index: 2;
+    pointer-events: none;
+  }
+
+  /* HSI Map Zoom Controls */
+  .hsi-zoom-controls {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: opacity 0.2s ease;
+  }
+
+  .hsi-zoom-controls.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .zoom-btn {
+    width: 30px;
+    height: 28px;
+    background: rgba(7, 11, 18, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    color: var(--cyan);
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .zoom-btn:active {
+    background: rgba(0, 229, 255, 0.25);
+    transform: scale(0.95);
+  }
+
+  .zoom-readout {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-align: center;
+    background: rgba(7, 11, 18, 0.78);
+    border-radius: 4px;
+    padding: 1px 0;
+    letter-spacing: 0.3px;
   }
 
   /* Bottom Telemetry & G-Force Grid */
@@ -318,10 +368,15 @@
     <canvas id="pfdCanvas"></canvas>
   </div>
 
-  <!-- Horizontal Situation Indicator + Track-Up Map Overlay -->
+  <!-- Horizontal Situation Indicator + Track-Up Map Overlay + Zoom Buttons -->
   <div class="hsi-card">
     <canvas id="mapCanvas"></canvas>
     <canvas id="hsiCanvas"></canvas>
+    <div class="hsi-zoom-controls" id="zoomControls">
+      <button class="zoom-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
+      <div class="zoom-readout" id="zoomLevelLabel">Z15</div>
+      <button class="zoom-btn" id="zoomOutBtn" aria-label="Zoom Out">−</button>
+    </div>
   </div>
 
   <!-- G-Force & Trip Telemetry -->
@@ -397,6 +452,8 @@
     demoMode: false,
     mapEnabled: true,
     mapZoom: 15,
+    minZoom: 11,
+    maxZoom: 18,
     sensorsActive: false
   };
 
@@ -421,10 +478,14 @@
   const calGyroBtn = document.getElementById('calGyroBtn');
   const resetTripBtn = document.getElementById('resetTripBtn');
   const startOverlay = document.getElementById('startOverlay');
+  const zoomControlsEl = document.getElementById('zoomControls');
+  const zoomLevelLabelEl = document.getElementById('zoomLevelLabel');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
 
   // Tile Cache (CARTO Dark Matter with API Key)
   const tileCache = new Map();
-  const MAX_CACHE = 80;
+  const MAX_CACHE = 96;
 
   function getMapTile(z, x, y) {
     const maxTile = Math.pow(2, z);
@@ -663,11 +724,18 @@
       mapToggleBtn.textContent = 'MAP: ON';
       mapToggleBtn.classList.add('active-green');
       mapToggleBtn.classList.remove('reset-btn');
+      zoomControlsEl.classList.remove('hidden');
     } else {
       mapToggleBtn.textContent = 'MAP: OFF';
       mapToggleBtn.classList.remove('active-green');
       mapToggleBtn.classList.add('reset-btn');
+      zoomControlsEl.classList.add('hidden');
     }
+  }
+
+  function changeMapZoom(delta) {
+    state.mapZoom = Math.max(state.minZoom, Math.min(state.maxZoom, state.mapZoom + delta));
+    zoomLevelLabelEl.textContent = `Z${state.mapZoom}`;
   }
 
   // Event Listeners
@@ -675,6 +743,8 @@
   document.getElementById('initDemoBtn').addEventListener('click', () => startSensors(true));
   calGyroBtn.addEventListener('click', calibrateGyro);
   mapToggleBtn.addEventListener('click', toggleMap);
+  zoomInBtn.addEventListener('click', () => changeMapZoom(1));
+  zoomOutBtn.addEventListener('click', () => changeMapZoom(-1));
   demoToggleBtn.addEventListener('click', () => toggleDemoMode());
   resetTripBtn.addEventListener('click', () => {
     state.tripKm = 0;
@@ -882,10 +952,6 @@
     ctx.lineTo(isLeft ? x + w : x, h);
     ctx.stroke();
 
-    // Malaysian Highway Speed Ribbon:
-    // Green: 0 - 110 km/h (PLUS Expressway National Limit)
-    // Amber: 110 - 130 km/h (Caution / Buffer Zone)
-    // Red: 130+ km/h (Overspeed)
     if (isLeft) {
       const y0 = cy - (0 - val) * pxPerUnit;
       const y110 = cy - (110 - val) * pxPerUnit;
@@ -933,7 +999,6 @@
       }
     }
 
-    // Center Digital Readout Box (Border highlights Amber > 110, Red > 130)
     const boxH = 34;
     let boxBorder = '#00e5ff';
     let numColor = '#ffffff';
@@ -960,7 +1025,6 @@
     ctx.textAlign = 'center';
     ctx.fillText(Math.round(val).toString(), x + w / 2, cy + 1);
 
-    // Bottom Unit Tag
     ctx.fillStyle = '#070b12';
     ctx.fillRect(x, h - 18, w, 18);
     ctx.fillStyle = '#00e5ff';
@@ -1029,7 +1093,6 @@
     const cy = h / 2 + 8;
     const r = Math.min(w * 0.35, h * 0.42);
 
-    // Dark backing ring behind compass numbers when Map is ON for legibility
     if (state.mapEnabled) {
       ctx.save();
       ctx.strokeStyle = 'rgba(7, 11, 18, 0.65)';
@@ -1121,7 +1184,7 @@
 
     ctx.restore();
 
-    // Fixed Center Aircraft Icon with dark outline for visibility over roads
+    // Fixed Center Aircraft Icon
     ctx.save();
     ctx.strokeStyle = '#05080d';
     ctx.lineWidth = 2.5;
@@ -1145,7 +1208,7 @@
     ctx.fill();
     ctx.restore();
 
-    // Corner Data Readouts with subtle dark pills for legibility over map
+    // Corner Data Readouts
     ctx.fillStyle = 'rgba(7, 11, 18, 0.72)';
     ctx.fillRect(6, 6, 76, 32);
     ctx.fillRect(w - 82, 6, 76, 32);
@@ -1167,7 +1230,6 @@
     const vsiSign = state.vsiMs >= 0 ? '+' : '';
     ctx.fillText(`${vsiSign}${state.vsiMs.toFixed(1)} m/s`, w - 11, 30);
 
-    // Subtle OSM/CARTO attribution when map is active
     if (state.mapEnabled) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '500 8px -apple-system, sans-serif';
