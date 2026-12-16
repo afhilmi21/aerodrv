@@ -109,7 +109,7 @@ async function start(demo){$('overlay').classList.add('hidden');resize();resetTr
  // Request both permissions in the same user-gesture flow on iOS.
  const permissions=[];for(const T of [window.DeviceOrientationEvent,window.DeviceMotionEvent]){if(T&&typeof T.requestPermission==='function'){try{permissions.push(T.requestPermission())}catch(e){permissions.push(Promise.resolve('denied'))}}else permissions.push(Promise.resolve('granted'))}
  const results=await Promise.all(permissions);if(results[0]==='granted')addEventListener('deviceorientation',onOrientation);if(results[1]==='granted')addEventListener('devicemotion',onMotion);
- if(navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPosition,()=>{if(!S.demo)setGps('GPS: NO SIGNAL','error')},{enableHighAccuracy:true,maximumAge:500,timeout:10000})}else setGps('GPS: UNSUPPORTED','error');
+ if(navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPosition,()=>{if(!S.demo){setGps('GPS: NO SIGNAL','error');S.lastCoords=null;resetTrailSegment()}},{enableHighAccuracy:true,maximumAge:500,timeout:10000})}else setGps('GPS: UNSUPPORTED','error');
  setTimeout(zero,600);
 }
 function setDemo(on){if(S.demo===on)return;resetTrip();S.demo=on;if(!wakeWanted)beginScreenAwake();resetTrailSegment();S.lastCoords=null;S.lastAlt=null;S.lastAltTime=null;S.hasAltitude=false;S.vsi=0;
@@ -185,6 +185,54 @@ function waitReportTiles(items){
  }));
  return Promise.race([Promise.all(settle),new Promise(resolve=>setTimeout(resolve,8500))]);
 }
+// Render each valid GPS run as a single, smooth route with separate speed-colour sections.
+// Only interpolate BETWEEN logged points. Explicit segment breaks, jumps and prolonged
+// missing GPS intervals are never bridged by the export.
+function drawSmoothReportRoute(c,points,project,world){
+ if(points.length<2)return;
+ const runs=[];let run=[];
+ const flush=()=>{if(run.length>1)runs.push(run);run=[]};
+ for(let i=0;i<points.length;i++){
+  const p=points[i],xy=project(p);
+  if(i&&run.length){
+   const prev=points[i-1],prevXY=run[run.length-1].xy;
+   const km=distance(prev.lat,prev.lon,p.lat,p.lon);
+   const elapsed=Math.max(0,p.time-prev.time);
+   // A long silence with a changed position is an unknown route, not a path.
+   const gap=p.segment!==prev.segment||km>.2||
+     (elapsed>45000&&km>.015)||Math.abs(xy.x-prevXY.x)>world/2;
+   if(gap)flush();
+  }
+  run.push({xy,speed:p.speed});
+ }
+ flush();
+ c.save();c.lineJoin='round';c.lineCap='round';
+ for(const r of runs){
+  const controls=i=>{
+   const a=r[i-1]?.xy||r[i].xy,b=r[i].xy,d=r[i+1].xy,e=r[i+2]?.xy||d;
+   // Catmull-Rom to cubic Bezier, with tangent lengths bounded by this edge.
+   const length=Math.hypot(d.x-b.x,d.y-b.y);
+   const handle=(vx,vy)=>{const mag=Math.hypot(vx,vy);return mag>length&&mag>0?{x:vx*length/mag,y:vy*length/mag}:{x:vx,y:vy}};
+   const u=handle((d.x-a.x)/6,(d.y-a.y)/6),v=handle((e.x-b.x)/6,(e.y-b.y)/6);
+   return [b.x+u.x,b.y+u.y,d.x-v.x,d.y-v.y,d.x,d.y];
+  };
+  // Dark continuous casing prevents pinholes at transitions between colours.
+  c.shadowBlur=0;c.strokeStyle='#03070c';c.lineWidth=10;
+  c.beginPath();c.moveTo(r[0].xy.x,r[0].xy.y);
+  for(let i=0;i<r.length-1;i++)c.bezierCurveTo(...controls(i));
+  c.stroke();
+  c.lineWidth=7;
+  let color=speedColor(r[1].speed);
+  c.strokeStyle=color;c.beginPath();c.moveTo(r[0].xy.x,r[0].xy.y);
+  for(let i=0;i<r.length-1;i++){
+   const next=speedColor(r[i+1].speed);
+   if(next!==color){c.stroke();c.beginPath();c.moveTo(r[i].xy.x,r[i].xy.y);color=next;c.strokeStyle=color}
+   c.bezierCurveTo(...controls(i));
+  }
+  c.stroke();
+ }
+ c.restore();
+}
 function drawReportMap(c,box,viewport,items,includeTiles){
  const {x,y,w,h}=box,{center,zoom}=viewport;
  panel(c,x,y,w,h);c.save();rr(c,x+2,y+2,w-4,h-4,14);c.clip();
@@ -201,11 +249,7 @@ function drawReportMap(c,box,viewport,items,includeTiles){
  c.save();c.translate(x+w/2,y+h/2);c.lineCap='round';c.lineJoin='round';c.lineWidth=7;
  const world=256*(2**zoom);
  function project(p){const m=tileXY(p.lat,p.lon,zoom);let dx=(m.x-center.x)*256;while(dx>world/2)dx-=world;while(dx< -world/2)dx+=world;return {x:dx,y:(m.y-center.y)*256}}
- for(let i=1;i<points.length;i++){
-  const a=points[i-1],b=points[i];if(a.segment!==b.segment||distance(a.lat,a.lon,b.lat,b.lon)>.2)continue;
-  const p=project(a),q=project(b);if(Math.abs(q.x-p.x)>world/2)continue;
-  c.strokeStyle=speedColor(b.speed);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();
- }
+ drawSmoothReportRoute(c,points,project,world);
  if(points.length){const endpoints=[[points[0],C.cyan,'S'],[points[points.length-1],C.amber,'F']];
   for(const [point,color,label] of endpoints){const p=project(point);c.beginPath();c.arc(p.x,p.y,13,0,Math.PI*2);c.fillStyle='#07111d';c.fill();c.lineWidth=4;c.strokeStyle=color;c.stroke();text(c,label,p.x,p.y+5,16,'#fff',800,'center')}
  }
