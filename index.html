@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>AERO-DRIVE PFD</title>
 <style>
-:root{--bg:#070b12;--panel:#0c131f;--border:#1e2d44;--cyan:#00e5ff;--green:#00e676;--amber:#ffab00;--red:#ff3d00;--dim:#7a8fa6}*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}html,body{height:100%;width:100%;background:var(--bg);color:#f0f4f8;overflow:hidden;touch-action:manipulation}.app{height:100dvh;max-width:430px;margin:auto;padding:env(safe-area-inset-top,12px) 10px env(safe-area-inset-bottom,12px);display:flex;flex-direction:column;gap:8px;background:linear-gradient(#090f18,#05080d)}.top{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:11px;font-weight:700;flex-shrink:0}.brand{color:var(--cyan)}.gps{color:var(--green)}.gps.wait{color:var(--amber)}.gps.error{color:var(--red)}.pill{color:var(--cyan);background:#00e5ff20;border:1px solid #00e5ff66;padding:2px 6px;border-radius:4px;font-size:10px}.pfd,.hsi,.gbox,.stats{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative}.pfd{flex:1.32;min-height:180px}.hsi{flex:1.02;min-height:150px;background:#070c14}.pfd canvas,.hsi canvas,.gbox canvas{width:100%;height:100%;display:block}.hsi canvas{position:absolute;inset:0}.hsi #hsiCanvas{pointer-events:none}.zoom{position:absolute;bottom:8px;left:8px;display:flex;flex-direction:column;gap:4px;z-index:3}.zoom.hidden{display:none}.zoom button{width:32px;height:29px;font-size:17px}.zoom span{background:#070b12c9;text-align:center;color:var(--dim);font-size:9px}.bottom{display:grid;grid-template-columns:112px 1fr;gap:8px;height:120px;flex-shrink:0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px 9px}.stat{background:#ffffff05;border-left:2px solid var(--border);border-radius:5px;padding:4px 7px;display:flex;flex-direction:column;justify-content:center}.label{color:var(--dim);font-size:9px;letter-spacing:.4px}.value{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}.unit{color:var(--cyan);font-size:10px}.controls{display:grid;grid-template-columns:1fr .9fr .9fr .55fr 1fr;gap:6px;height:44px;flex-shrink:0}button{background:#111c2e;color:var(--cyan);border:1px solid var(--cyan);border-radius:8px;font-size:11px;font-weight:750;cursor:pointer;touch-action:manipulation}button:active{background:#00e5ff33;transform:scale(.97)}button:focus-visible{outline:2px solid white;outline-offset:2px}.active{color:var(--green);border-color:var(--green);background:#00e67624}.demo{color:var(--amber);border-color:var(--amber);background:#ffab0024}.muted{color:var(--dim);border-color:var(--border)}.overlay{position:fixed;inset:0;background:#05080df0;backdrop-filter:blur(8px);z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}.overlay.hidden{display:none}.overlay h1{font-size:22px;color:var(--cyan);letter-spacing:1px;margin-bottom:12px}.overlay p{color:var(--dim);font-size:14px;line-height:1.5;max-width:320px;margin-bottom:20px}.overlay button{width:min(280px,100%);height:50px;margin-bottom:12px}.overlay small{color:var(--dim);max-width:290px;line-height:1.5;margin-top:12px}
+:root{--bg:#070b12;--panel:#0c131f;--border:#1e2d44;--cyan:#00e5ff;--green:#00e676;--amber:#ffab00;--red:#ff3d00;--dim:#7a8fa6}*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}html,body{height:100%;width:100%;background:var(--bg);color:#f0f4f8;overflow:hidden;touch-action:manipulation}.app{height:100dvh;max-width:430px;margin:auto;padding:env(safe-area-inset-top,12px) 10px env(safe-area-inset-bottom,12px);display:flex;flex-direction:column;gap:8px;background:linear-gradient(#090f18,#05080d)}.top{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:11px;font-weight:700;flex-shrink:0}.brand{color:var(--cyan)}.gps{color:var(--green)}.gps.wait{color:var(--amber)}.gps.error{color:var(--red)}.pill{color:var(--cyan);background:#00e5ff20;border:1px solid #00e5ff66;padding:2px 6px;border-radius:4px;font-size:10px}.pfd,.hsi,.gbox,.stats{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative}.pfd{flex:1.32;min-height:180px}.hsi{flex:1.02;min-height:150px;background:#070c14}.pfd canvas,.hsi canvas,.gbox canvas{width:100%;height:100%;display:block}.hsi canvas{position:absolute;inset:0}.hsi #hsiCanvas{pointer-events:none}.zoom{position:absolute;bottom:8px;left:8px;display:flex;flex-direction:column;gap:4px;z-index:3}.zoom.hidden{display:none}.zoom button{width:32px;height:29px;font-size:17px}.zoom span{background:#070b12c9;text-align:center;color:var(--dim);font-size:9px}.bottom{display:grid;grid-template-columns:112px 1fr;gap:8px;height:120px;flex-shrink:0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px 9px}.stat{background:#ffffff05;border-left:2px solid var(--border);border-radius:5px;padding:4px 7px;display:flex;flex-direction:column;justify-content:center}.label{color:var(--dim);font-size:9px;letter-spacing:.4px}.value{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}.unit{color:var(--cyan);font-size:10px}.controls{display:grid;grid-template-columns:1fr .9fr .9fr .55fr 1fr;gap:6px;height:44px;flex-shrink:0}button{background:#111c2e;color:var(--cyan);border:1px solid var(--cyan);border-radius:8px;font-size:11px;font-weight:750;cursor:pointer;touch-action:manipulation}button:active{background:#00e5ff33;transform:scale(.97)}button:focus-visible{outline:2px solid white;outline-offset:2px}.active{color:var(--green);border-color:var(--green);background:#00e67624}.demo{color:var(--amber);border-color:var(--amber);background:#ffab0024}.muted{color:var(--dim);border-color:var(--border)}.overlay{position:fixed;inset:0;background:#05080df0;backdrop-filter:blur(8px);z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}.overlay.hidden{display:none}.overlay h1{font-size:22px;color:var(--cyan);letter-spacing:1px;margin-bottom:12px}.overlay p{color:var(--dim);font-size:14px;line-height:1.5;max-width:320px;margin-bottom:20px}.overlay button{width:min(280px,100%);height:50px;margin-bottom:12px}.overlay small{color:var(--dim);max-width:290px;line-height:1.5;margin-top:12px}
 
 /* Full-screen report preserves the same dark flight-display visual language. */
 #endTrip{color:var(--amber);border-color:var(--amber);background:#ffab0018;font-size:10px}
@@ -10,17 +10,23 @@
 .report-head{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0}
 .report-head strong{color:var(--cyan);font-size:13px;letter-spacing:.4px;margin-right:auto}
 .report-head button{padding:10px 9px;font-size:11px;min-height:40px}
-#exportPng{color:var(--green);border-color:var(--green)}
-#exportPng:disabled{opacity:.45;cursor:wait}
+#shareReport{color:var(--green);border-color:var(--green)}
+#shareReport:disabled,#savePng:disabled{opacity:.45;cursor:wait}
+.report-head button.hidden{display:none}
+.screen-row{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-shrink:0;background:#0c131f;border:1px solid var(--border);border-radius:6px;padding:3px 9px;color:var(--dim);font-size:10px}
+.screen-row button{min-height:25px;padding:3px 10px;border-color:var(--amber);color:var(--amber);font-size:10px;min-width:119px}
+.screen-row button.active{color:var(--green);border-color:var(--green);background:#00e67612}
+.screen-row span{flex:1;min-width:0;text-align:right;line-height:1.25}
+
 #reportStatus{color:var(--dim);font-size:11px;line-height:1.5;min-height:20px;padding:3px 5px}
 .report-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;border:1px solid var(--border);border-radius:10px;background:var(--panel);touch-action:pan-y}
 #reportImage{width:100%;height:auto;display:block}
 @media(max-width:375px){.report-head strong{flex-basis:100%}.controls button{font-size:9px}}
 </style></head><body>
-<div class="overlay" id="overlay"><h1>AERO-DRIVE PFD</h1><p>Mount phone in portrait view. Activate GPS, motion sensors, track-up moving map and speed-coloured route breadcrumbs.</p><button id="start">ENGAGE SENSORS &amp; GPS</button><button class="muted" id="startDemo">LAUNCH FLIGHT SIM DEMO</button><small>For passenger or parked use only. GPS speed is not a legal speed-limit indicator. Sensor and GPS access require HTTPS or localhost.</small></div>
-<main class="app"><header class="top"><span class="brand">AERO-DRIVE</span><span class="gps wait" id="gps">GPS: ACQUIRING</span><span class="pill">by AFH</span></header><section class="pfd" aria-label="Primary flight display"><canvas id="pfdCanvas"></canvas></section><section class="hsi" aria-label="Track-up map and compass"><canvas id="mapCanvas"></canvas><canvas id="hsiCanvas"></canvas><div class="zoom" id="zoom"><button id="plus" aria-label="Zoom in">+</button><span id="zoomLabel">Z15</span><button id="minus" aria-label="Zoom out">−</button></div></section><section class="bottom"><div class="gbox"><canvas id="gCanvas"></canvas></div><div class="stats"><div class="stat"><span class="label">PEAK SPEED</span><span class="value"><span id="peakSpeed">0</span> <span class="unit">KM/H</span></span></div><div class="stat"><span class="label">TRIP DIST</span><span class="value"><span id="tripDist">0.0</span> <span class="unit">KM</span></span></div><div class="stat"><span class="label">PEAK G-LOAD</span><span class="value"><span id="peakG">1.00</span> <span class="unit">G</span></span></div><div class="stat"><span class="label">GPS ACC</span><span class="value"><span id="gpsAcc">--</span> <span class="unit">M</span></span></div></div></section><nav class="controls"><button id="zero">⊕ ZERO</button><button id="mapToggle" class="active">MAP: ON</button><button id="simToggle">SIM: OFF</button><button id="reset" class="muted">RST</button><button id="endTrip">END TRIP</button></nav></main>
+<div class="overlay" id="overlay"><h1>AERO-DRIVE PFD</h1><p>Mount phone in portrait view. Activate GPS, motion sensors, track-up moving map and speed-coloured route breadcrumbs.</p><button id="start">ENGAGE SENSORS &amp; GPS</button><button class="muted" id="startDemo">LAUNCH FLIGHT SIM DEMO</button><small>For passenger or parked use only. GPS speed is not a legal speed-limit indicator. GPS, motion and Keep Awake require HTTPS or localhost. Keep the app visible: locking the phone or switching apps may suspend GPS, sensors and recording.</small></div>
+<main class="app"><header class="top"><span class="brand">AERO-DRIVE</span><span class="gps wait" id="gps">GPS: ACQUIRING</span><span class="pill">by AFH</span></header><div class="screen-row"><button type="button" id="wakeToggle" title="Toggle Keep Awake on supported browsers">AWAKE: OFF</button><span id="wakeInfo">Keep the app visible while recording</span></div><section class="pfd" aria-label="Primary flight display"><canvas id="pfdCanvas"></canvas></section><section class="hsi" aria-label="Track-up map and compass"><canvas id="mapCanvas"></canvas><canvas id="hsiCanvas"></canvas><div class="zoom" id="zoom"><button id="plus" aria-label="Zoom in">+</button><span id="zoomLabel">Z15</span><button id="minus" aria-label="Zoom out">−</button></div></section><section class="bottom"><div class="gbox"><canvas id="gCanvas"></canvas></div><div class="stats"><div class="stat"><span class="label">PEAK SPEED</span><span class="value"><span id="peakSpeed">0</span> <span class="unit">KM/H</span></span></div><div class="stat"><span class="label">TRIP DIST</span><span class="value"><span id="tripDist">0.0</span> <span class="unit">KM</span></span></div><div class="stat"><span class="label">PEAK G-LOAD</span><span class="value"><span id="peakG">1.00</span> <span class="unit">G</span></span></div><div class="stat"><span class="label">GPS ACC</span><span class="value"><span id="gpsAcc">--</span> <span class="unit">M</span></span></div></div></section><nav class="controls"><button id="zero">⊕ ZERO</button><button id="mapToggle" class="active">MAP: ON</button><button id="simToggle">SIM: OFF</button><button id="reset" class="muted">RST</button><button id="endTrip">END TRIP</button></nav></main>
 <section class="report hidden" id="reportOverlay" role="dialog" aria-modal="true" aria-label="AERO-DRIVE Trip Report">
- <div class="report-head"><strong>TRIP REPORT • by AFH</strong><button id="exportPng" disabled>↓ EXPORT PNG</button><button id="newTrip">NEW TRIP</button><button class="muted" id="closeReport">← PFD</button></div>
+ <div class="report-head"><strong>TRIP REPORT • by AFH</strong><button id="shareReport" disabled>↗ SHARE</button><button id="savePng" class="muted hidden" disabled>SAVE PNG</button><button id="newTrip">NEW TRIP</button><button class="muted" id="closeReport">← PFD</button></div>
  <div id="reportStatus" role="status">Preparing your trip report…</div>
  <div class="report-scroll"><img id="reportImage" alt="Complete trip report with map, colour-coded route and speed, elevation and G-force charts"></div>
 </section>
@@ -58,19 +64,58 @@ function onPosition(pos){if(S.demo||S.tripEnded)return;const c=pos.coords,now=po
 function onOrientation(e){if(S.demo||S.tripEnded)return;if(Number.isFinite(e.beta))S.rawPitch=e.beta;if(Number.isFinite(e.gamma))S.rawRoll=e.gamma;if(Number.isFinite(e.webkitCompassHeading)&&S.speed<5)S.targetHeading=e.webkitCompassHeading}
 function onMotion(e){if(S.demo||S.tripEnded)return;const a=e.acceleration;if(!a)return;const x=Number.isFinite(a.x)?a.x/9.81:0,z=Number.isFinite(a.z)?a.z/9.81:0;S.latG=.7*S.latG+.3*x;S.longG=.7*S.longG+.3*z;S.peakG=Math.max(S.peakG,Math.min(3.99,Math.hypot(1,S.latG,S.longG)));$('peakG').textContent=S.peakG.toFixed(2)}
 function zero(){S.zeroPitch=S.rawPitch;S.zeroRoll=S.rawRoll;const b=$('zero');b.classList.add('active');setTimeout(()=>b.classList.remove('active'),500)}
-let watchId=null;
-async function start(demo){$('overlay').classList.add('hidden');resize();resetTrip();if(demo){setDemo(true);return}if(S.sensors)return;S.sensors=true;
+let watchId=null, wakeLock=null, wakePending=false, wakeWanted=false, wakeFailure='';
+function updateWakeUI(){
+ const button=$('wakeToggle'),info=$('wakeInfo');
+ const active=!!wakeLock&&!wakeLock.released;
+ const supported=!!(navigator.wakeLock&&typeof navigator.wakeLock.request==='function');
+ button.textContent=S.tripEnded?'AWAKE: ENDED':active?'AWAKE: ON':!wakeWanted?'AWAKE: OFF':!supported?'AWAKE: N/A':document.visibilityState==='hidden'?'AWAKE: PAUSED':wakeFailure?'AWAKE: BLOCKED':'AWAKE: WAIT';
+ button.classList.toggle('active',active);
+ button.setAttribute('aria-pressed',String(wakeWanted));
+ info.textContent=S.tripEnded?'Trip ended; Keep Awake released':active?'Screen sleep prevention active':!supported?'Not supported by this browser':!wakeWanted?'Tap to prevent automatic screen-off':document.visibilityState==='hidden'?'Return to this tab to resume':wakeFailure?'Not permitted; tap OFF then ON to retry':'Requesting screen wake lock…';
+}
+async function releaseWakeLock(){
+ const current=wakeLock;wakeLock=null;updateWakeUI();
+ if(current){try{await current.release()}catch(e){}}
+}
+async function acquireWakeLock(){
+ if(!wakeWanted||S.tripEnded||document.visibilityState==='hidden'||wakePending)return;
+ if(wakeLock&&!wakeLock.released){updateWakeUI();return}
+ if(!navigator.wakeLock||typeof navigator.wakeLock.request!=='function'){updateWakeUI();return}
+ wakePending=true;wakeFailure='';updateWakeUI();
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(!wakeWanted||S.tripEnded||document.visibilityState==='hidden'){
+   try{await lock.release()}catch(e){}return;
+  }
+  wakeLock=lock;
+  lock.addEventListener('release',()=>{if(wakeLock===lock){wakeLock=null;updateWakeUI()}});
+ }catch(e){wakeFailure=e&&e.name||'NotAllowedError'}
+ finally{wakePending=false;updateWakeUI()}
+}
+function beginScreenAwake(){wakeWanted=true;wakeFailure='';acquireWakeLock()}
+$('wakeToggle').addEventListener('click',()=>{
+ if(S.tripEnded)return;
+ if(wakeWanted){wakeWanted=false;wakeFailure='';releaseWakeLock()}
+ else beginScreenAwake();
+ updateWakeUI();
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&wakeWanted&&!S.tripEnded)acquireWakeLock();
+ else updateWakeUI();
+});
+updateWakeUI();
+async function start(demo){$('overlay').classList.add('hidden');resize();resetTrip();beginScreenAwake();if(demo){setDemo(true);return}if(S.sensors)return;S.sensors=true;
  // Request both permissions in the same user-gesture flow on iOS.
  const permissions=[];for(const T of [window.DeviceOrientationEvent,window.DeviceMotionEvent]){if(T&&typeof T.requestPermission==='function'){try{permissions.push(T.requestPermission())}catch(e){permissions.push(Promise.resolve('denied'))}}else permissions.push(Promise.resolve('granted'))}
  const results=await Promise.all(permissions);if(results[0]==='granted')addEventListener('deviceorientation',onOrientation);if(results[1]==='granted')addEventListener('devicemotion',onMotion);
  if(navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPosition,()=>{if(!S.demo)setGps('GPS: NO SIGNAL','error')},{enableHighAccuracy:true,maximumAge:500,timeout:10000})}else setGps('GPS: UNSUPPORTED','error');
- if(navigator.wakeLock){try{await navigator.wakeLock.request('screen')}catch(e){}}
  setTimeout(zero,600);
 }
-function setDemo(on){if(S.demo===on)return;resetTrip();S.demo=on;resetTrailSegment();S.lastCoords=null;S.lastAlt=null;S.lastAltTime=null;S.hasAltitude=false;S.vsi=0;
+function setDemo(on){if(S.demo===on)return;resetTrip();S.demo=on;if(!wakeWanted)beginScreenAwake();resetTrailSegment();S.lastCoords=null;S.lastAlt=null;S.lastAltTime=null;S.hasAltitude=false;S.vsi=0;
  if(on){S.lat=3.1073;S.lon=101.6067;S.targetHeading=68;S.heading=68;S.speed=112;S.targetSpeed=112;S.targetAlt=45;S.alt=45;S.trail=[];S.segment=0;S.lastTrailTime=0;setGps('SIM: ACTIVE','wait');$('gpsAcc').textContent='--'}else{S.targetSpeed=0;S.speed=0;S.trail=[];S.segment=0;S.lastTrailTime=0;S.hasGps=false;S.lastFixTime=0;setGps('GPS: ACQUIRING','wait');$('gpsAcc').textContent='--'}
  $('simToggle').textContent=on?'SIM: ON':'SIM: OFF';$('simToggle').classList.toggle('demo',on)}
-$('start').addEventListener('click',()=>start(false));$('startDemo').addEventListener('click',()=>start(true));$('zero').addEventListener('click',zero);$('simToggle').addEventListener('click',()=>setDemo(!S.demo));$('mapToggle').addEventListener('click',()=>{S.mapEnabled=!S.mapEnabled;$('mapToggle').textContent=S.mapEnabled?'MAP: ON':'MAP: OFF';$('mapToggle').classList.toggle('active',S.mapEnabled);$('zoom').classList.toggle('hidden',!S.mapEnabled)});function zoom(delta){S.zoom=clamp(S.zoom+delta,11,18);$('zoomLabel').textContent='Z'+S.zoom}$('plus').addEventListener('click',()=>zoom(1));$('minus').addEventListener('click',()=>zoom(-1));$('reset').addEventListener('click',()=>{resetTrip();if(S.demo)setGps('SIM: ACTIVE','wait');else setGps('GPS: ACQUIRING','wait')});
+$('start').addEventListener('click',()=>start(false));$('startDemo').addEventListener('click',()=>start(true));$('zero').addEventListener('click',zero);$('simToggle').addEventListener('click',()=>setDemo(!S.demo));$('mapToggle').addEventListener('click',()=>{S.mapEnabled=!S.mapEnabled;$('mapToggle').textContent=S.mapEnabled?'MAP: ON':'MAP: OFF';$('mapToggle').classList.toggle('active',S.mapEnabled);$('zoom').classList.toggle('hidden',!S.mapEnabled)});function zoom(delta){S.zoom=clamp(S.zoom+delta,11,18);$('zoomLabel').textContent='Z'+S.zoom}$('plus').addEventListener('click',()=>zoom(1));$('minus').addEventListener('click',()=>zoom(-1));$('reset').addEventListener('click',()=>{resetTrip();if(wakeWanted)acquireWakeLock();if(S.demo)setGps('SIM: ACTIVE','wait');else setGps('GPS: ACQUIRING','wait')});
 let demoTime=0;function update(dt){if(S.demo){demoTime+=dt;S.targetSpeed=112+24*Math.sin(demoTime*.45);S.targetAlt=45+14*Math.sin(demoTime*.25);S.vsi=1.4*Math.cos(demoTime*.25);S.targetHeading=(68+32*Math.sin(demoTime*.18)+360)%360;const km=S.speed/3600*dt,hd=radians(S.heading);S.lat+=km/111.32*Math.cos(hd);S.lon+=km/(111.32*Math.cos(radians(S.lat)))*Math.sin(hd);S.trip+=km;$('tripDist').textContent=S.trip.toFixed(1);record(S.lat,S.lon,S.speed);const r=8.5*Math.sin(demoTime*.55),p=3.2*Math.cos(demoTime*.35);S.roll+=(r-S.roll)*.12;S.pitch+=(p-S.pitch)*.12;S.latG=-r/22;S.longG=.18*Math.cos(demoTime*.4);S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2)}else{S.pitch+=(clamp(S.rawPitch-S.zeroPitch,-30,30)-S.pitch)*.18;S.roll+=(clamp(S.rawRoll-S.zeroRoll,-45,45)-S.roll)*.18;if(S.hasGps&&Date.now()-S.lastFixTime>10000){S.targetSpeed=0;setGps('GPS: STALE','wait')}}
  S.speed+=(S.targetSpeed-S.speed)*.15;S.alt+=(S.targetAlt-S.alt)*.15;let diff=((S.targetHeading-S.heading+540)%360)-180;S.heading=(S.heading+diff*.12+360)%360;if(S.demo){S.peakSpeed=Math.max(S.peakSpeed,S.speed);$('peakSpeed').textContent=Math.round(S.peakSpeed)}}
 function tape(ctx,x,w,h,value,left){const cy=h/2,ppu=3.2,step=10;ctx.save();ctx.beginPath();ctx.rect(x,0,w,h);ctx.clip();ctx.fillStyle='#070b12bf';ctx.fillRect(x,0,w,h);ctx.strokeStyle='#ffffff44';ctx.beginPath();ctx.moveTo(left?x+w:x,0);ctx.lineTo(left?x+w:x,h);ctx.stroke();if(left){for(const [lo,hi,col] of [[0,90,C.green],[90,130,C.amber],[130,1000,C.red]]){const y1=cy-(hi-value)*ppu,y2=cy-(lo-value)*ppu;ctx.fillStyle=col;ctx.fillRect(x+w-4,y1,4,y2-y1)}}ctx.font='600 11px sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#e2e8f0';ctx.textAlign=left?'right':'left';const first=Math.floor((value-h/ppu/2)/5)*5,last=Math.ceil((value+h/ppu/2)/5)*5;for(let v=first;v<=last;v+=5){if(left&&v<0)continue;const y=cy-(v-value)*ppu,major=v%10===0,len=major?10:5;ctx.strokeStyle='#ffffffbb';ctx.beginPath();ctx.moveTo(left?x+w-4:x,y);ctx.lineTo(left?x+w-4-len:x+len,y);ctx.stroke();if(major)ctx.fillText(String(Math.round(v)),left?x+w-17:x+13,y)}const col=left?(value>=130?C.red:value>=90?C.amber:C.cyan):C.cyan;ctx.fillStyle='#05080d';ctx.strokeStyle=col;ctx.lineWidth=2;ctx.fillRect(x+2,cy-17,w-4,34);ctx.strokeRect(x+2,cy-17,w-4,34);ctx.fillStyle=left?col:'#fff';ctx.font='800 17px sans-serif';ctx.textAlign='center';ctx.fillText(String(Math.round(value)),x+w/2,cy+1);ctx.fillStyle='#070b12';ctx.fillRect(x,h-18,w,18);ctx.fillStyle=C.cyan;ctx.font='700 9px sans-serif';ctx.fillText(left?'KM/H':'ELEV M',x+w/2,h-9);ctx.restore()}
@@ -81,7 +126,7 @@ function drawHsi(){const w=canvases[2].clientWidth,h=canvases[2].clientHeight,c=
 function drawG(){const w=canvases[3].clientWidth,h=canvases[3].clientHeight,c=g,cx=w/2,cy=h/2+5,r=Math.min(w,h)*.36;c.clearRect(0,0,w,h);c.fillStyle=C.dim;c.font='700 9px sans-serif';c.fillText('G-METER',8,13);c.strokeStyle='#ffffff33';c.lineWidth=1;for(const f of [.5,1]){c.beginPath();c.arc(cx,cy,r*f,0,Math.PI*2);c.stroke()}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();const x=cx+clamp(S.latG,-1.2,1.2)*r,y=cy-clamp(S.longG,-1.2,1.2)*r;c.fillStyle='#00e5ff44';c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fill();c.fillStyle=C.cyan;c.beginPath();c.arc(x,y,4.5,0,Math.PI*2);c.fill()}
 // --- Trip recording + image-report renderer (no external image libraries) ---
 const REPORT_WIDTH = 1080, REPORT_HEIGHT = 2075;
-let reportBlob = null, reportPreviewUrl = null, reportWorking = false;
+let reportBlob = null, reportPreviewUrl = null, reportWorking = false, reportGeneration = 0;
 const fullG = () => Math.hypot(1, S.latG, S.longG);
 const localeTime = time => new Date(time).toLocaleString('en-MY', {year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false});
 const durationText = ms => {const mins=Math.floor(Math.max(0,ms)/60000);return `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m`};
@@ -98,7 +143,9 @@ function resetTrip() {
   telemetry:[],lastSampleTime:0,tripStart:now,tripEnd:null,tripEnded:false});
  $('tripDist').textContent='0.0';$('peakSpeed').textContent='0';$('peakG').textContent='1.00';
  $('endTrip').textContent='END TRIP';$('endTrip').classList.remove('active');
- reportBlob=null;
+ reportGeneration++;reportBlob=null;reportWorking=false;
+ $('shareReport').disabled=true;$('savePng').disabled=true;$('savePng').classList.add('hidden');
+ $('reportImage').removeAttribute('src');
  if(reportPreviewUrl){URL.revokeObjectURL(reportPreviewUrl);reportPreviewUrl=null;}
 }
 function reportStatus(message){$('reportStatus').textContent=message;}
@@ -229,40 +276,69 @@ function encodePng(canvas){return new Promise((resolve,reject)=>{
  else{try{const url=canvas.toDataURL('image/png');const [head,data]=url.split(',');const raw=atob(data);const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);resolve(new Blob([out],{type:'image/png'}))}catch(e){reject(e)}}
 })}
 async function generateTripReport(){
- if(reportWorking)return;reportWorking=true;reportStatus('Loading map tiles and preparing PNG…');$('exportPng').disabled=true;
+ if(reportWorking)return;const generation=++reportGeneration;reportWorking=true;reportStatus('Loading map tiles and preparing image…');$('shareReport').disabled=true;$('savePng').disabled=true;
  try{
   const box={x:40,y:359,w:1000,h:475},viewport=mapViewport(S.trail,box.w,box.h),items=getReportTiles(box,viewport);
   await waitReportTiles(items);
+  if(generation!==reportGeneration)return;
   const canvas=document.createElement('canvas');drawReport(canvas,viewport,items,true);
   let fallback=false;
   try{reportBlob=await encodePng(canvas)}catch(e){const clean=document.createElement('canvas');drawReport(clean,viewport,items,false);reportBlob=await encodePng(clean);fallback=true}
+  if(generation!==reportGeneration)return;
   if(reportPreviewUrl)URL.revokeObjectURL(reportPreviewUrl);
   reportPreviewUrl=URL.createObjectURL(reportBlob);$('reportImage').src=reportPreviewUrl;
-  $('exportPng').disabled=false;
+  $('shareReport').disabled=false;$('savePng').disabled=false;
   const loaded=items.filter(t=>t.entry.ready).length;
-  reportStatus(fallback?'PNG ready. Map tiles omitted because canvas export was blocked.':loaded?`PNG ready • ${loaded}/${items.length} map tiles loaded`:'PNG ready • GPS route drawn on grid (tiles unavailable)');
- }catch(e){reportStatus('Could not generate report: '+e.message);reportBlob=null}
- finally{reportWorking=false}
+  reportStatus(fallback?'Image ready. Map tiles omitted because canvas export was blocked. Tap SHARE to open the phone share sheet.':loaded?`Image ready • ${loaded}/${items.length} map tiles loaded • tap SHARE`:'Image ready • GPS route drawn on grid • tap SHARE');
+ }catch(e){if(generation===reportGeneration){reportStatus('Could not generate report: '+e.message);reportBlob=null}}
+ finally{if(generation===reportGeneration)reportWorking=false}
 }
 function endTrip(){
  if(S.tripEnded){$('reportOverlay').classList.remove('hidden');return}
- sampleTelemetry(Date.now(),true);S.tripEnd=Date.now();S.tripEnded=true;
+ sampleTelemetry(Date.now(),true);S.tripEnd=Date.now();S.tripEnded=true;releaseWakeLock();
  $('endTrip').textContent='REPORT';$('endTrip').classList.add('active');setGps('TRIP: ENDED','wait');
  $('reportOverlay').classList.remove('hidden');$('reportImage').removeAttribute('src');
  generateTripReport();
 }
-function saveReport(){
- if(!reportBlob){reportStatus('PNG is still being prepared.');return}
- const d=new Date(S.tripStart),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, name=`AERO-DRIVE_Trip_${date}.png`;
- const url=URL.createObjectURL(reportBlob),a=document.createElement('a');a.href=url;a.download=name;
- document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- reportStatus(`Saved/download requested: ${name}. On iPhone, use Share / Save Image if it opens in a tab.`);
+function tripPngFilename(){
+ const d=new Date(S.tripStart);return `AERO-DRIVE_Trip_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.png`;
+}
+function showSaveFallback(message){
+ $('savePng').classList.remove('hidden');$('savePng').disabled=!reportBlob;
+ reportStatus(message+' Use SAVE PNG to download, or long-press the report image to save it where supported.');
+}
+async function shareReportImage(){
+ if(!reportBlob){reportStatus('Image is still being prepared.');return}
+ let file;
+ try{file=new File([reportBlob],tripPngFilename(),{type:'image/png'})}
+ catch(e){showSaveFallback('This browser cannot create shareable files.');return}
+ // Must call navigator.share directly from this click, before awaiting anything.
+ let canShareFile=typeof navigator.share==='function';
+ if(canShareFile&&typeof navigator.canShare==='function'){try{canShareFile=navigator.canShare({files:[file]})}catch(e){canShareFile=false}}
+ if(!canShareFile){
+  showSaveFallback('Native image sharing is unavailable in this browser.');return;
+ }
+ try{
+  await navigator.share({files:[file],title:'AERO-DRIVE Trip Report'});
+  reportStatus('Share sheet closed. Select Save Image / Save to Photos if your phone offers it.');
+ }catch(e){
+  if(e&&e.name==='AbortError'){reportStatus('Sharing cancelled. Tap SHARE to try again.');return}
+  showSaveFallback('Could not share the image.');
+ }
+}
+function saveReportFallback(){
+ if(!reportBlob){reportStatus('Image is still being prepared.');return}
+ const name=tripPngFilename(),url=URL.createObjectURL(reportBlob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ reportStatus(`Download requested: ${name}. On iPhone, open the image and use Share → Save Image if available.`);
 }
 $('endTrip').addEventListener('click',endTrip);
-$('exportPng').addEventListener('click',saveReport);
+$('shareReport').addEventListener('click',shareReportImage);
+$('savePng').addEventListener('click',saveReportFallback);
 $('closeReport').addEventListener('click',()=>{$('reportOverlay').classList.add('hidden')});
 $('newTrip').addEventListener('click',()=>{
- resetTrip();$('reportOverlay').classList.add('hidden');
+ resetTrip();$('reportOverlay').classList.add('hidden');if(wakeWanted)acquireWakeLock();
  if(S.demo)setGps('SIM: ACTIVE','wait');else setGps('GPS: ACQUIRING','wait');
  S.lastCoords=null;S.lastAlt=null;S.lastAltTime=null;S.hasAltitude=false;S.lastFixTime=0;
 });
