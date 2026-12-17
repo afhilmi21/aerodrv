@@ -373,7 +373,7 @@ button:disabled { opacity:.5; cursor:default; }
 .report-toolbar button { min-height:36px; padding:0 12px; }
 #reportCanvas { display:block; width:100%; height:auto; background:#0c131f; border:1px solid var(--border-color); border-radius:10px; }
 .report-help { color:var(--text-dim); font-size:11px; padding:8px 2px 18px; line-height:1.4; }
-@media (orientation:landscape) and (max-width: 0px) {
+@media (orientation:landscape) {
   .app-container {
     max-width:none; width:100%; height:100dvh;
     padding: max(env(safe-area-inset-top), 5px) max(env(safe-area-inset-right), 8px) max(env(safe-area-inset-bottom), 5px) max(env(safe-area-inset-left), 8px);
@@ -433,7 +433,7 @@ button:disabled { opacity:.5; cursor:default; }
  <div class="top-bar">
  <span class="brand">AERO-DRIVE</span>
  <span class="gps-status searching" id="gpsStatus">GPS: ACQUIRING</span>
- <span class="mode-pill" id="modePill">by AFH</span>
+ <span class="mode-pill" id="modePill">MY • 110 KM/H</span>
  </div>
 
  <!-- Primary Flight Display (Attitude + MY KM/H Tape + Elevation Tape) -->
@@ -498,18 +498,18 @@ button:disabled { opacity:.5; cursor:default; }
  </div>
   <div class="aux-controls">
     <button class="active-green" id="awakeBtn">☀ AWAKE: ON</button>
-    <button class="primary" id="endTripBtn">END TRIP</button>
+    <button class="primary" id="saveTripBtn">SAVE TRIP</button>
   </div>
   </div>
 </div>
 <div class="report-overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-label="Trip report">
   <div class="report-panel">
-    <div class="report-toolbar"><strong>TRIP REPORT</strong>
+    <div class="report-toolbar"><strong>TRIP SNAPSHOT</strong>
       <button id="shareReportBtn">↗ SHARE</button>
       <button class="reset-btn" id="closeReportBtn">CLOSE</button>
     </div>
     <canvas id="reportCanvas" width="960" height="1536" aria-label="Map with route and speed, elevation and G-force graphs"></canvas>
-    <p class="report-help">SHARE opens the system sharing sheet when supported; otherwise it saves the report PNG. Tap RST on the dashboard to begin a new trip. Screen wake lock cannot guarantee recording while the screen is manually locked.</p>
+    <p class="report-help">SAVE TRIP captures the journey up to the moment you tap it. SHARE opens the system sharing sheet (or saves a PNG). CLOSE returns to the live dashboard without stopping or resetting GPS, sensors, or trip logging. Each later save includes the full journey since the last RST. Screen wake lock cannot guarantee recording while the screen is locked.</p>
   </div>
 </div>
 
@@ -533,17 +533,17 @@ button:disabled { opacity:.5; cursor:default; }
     latG:0,longG:0,peakG:1,peakSpeed:0,tripKm:0,gpsAccuracy:null,
     lastCoords:null,lastAlt:null,lastAltTime:null,lastFixTime:null,demoMode:false,
     mapEnabled:true,mapZoom:15,minZoom:11,maxZoom:18,
-    sensorsActive:false,tripEnded:false,wantAwake:true,
-    route:[],history:[],startedAt:null,endedAt:null,lastSampleTime:0
+    sensorsActive:false,wantAwake:true,
+    route:[],history:[],startedAt:null,lastSampleTime:0
   };
   const pfdCanvas=$('pfdCanvas'),mapCanvas=$('mapCanvas'),hsiCanvas=$('hsiCanvas'),gCanvas=$('gCanvas'),landscapeMapCanvas=$('landscapeMapCanvas');
   const pfdCtx=pfdCanvas.getContext('2d'),mapCtx=mapCanvas.getContext('2d'),hsiCtx=hsiCanvas.getContext('2d'),gCtx=gCanvas.getContext('2d'),landscapeMapCtx=landscapeMapCanvas.getContext('2d');
   const gpsStatusEl=$('gpsStatus'),peakSpeedEl=$('peakSpeed'),tripDistEl=$('tripDist'),peakGEl=$('peakG'),gpsAccEl=$('gpsAcc');
   const demoToggleBtn=$('demoToggleBtn'),mapToggleBtn=$('mapToggleBtn'),calGyroBtn=$('calGyroBtn'),resetTripBtn=$('resetTripBtn');
   const startOverlay=$('startOverlay'),zoomControlsEl=$('zoomControls'),zoomLevelLabelEl=$('zoomLevelLabel');
-  const endTripBtn=$('endTripBtn'),awakeBtn=$('awakeBtn'),reportOverlay=$('reportOverlay'),reportCanvas=$('reportCanvas');
+  const saveTripBtn=$('saveTripBtn'),awakeBtn=$('awakeBtn'),reportOverlay=$('reportOverlay'),reportCanvas=$('reportCanvas');
   const reportCtx=reportCanvas.getContext('2d');
-  let watchId=null,wakeSentinel=null,orientationAttached=false,motionAttached=false,reportRendering=false;
+  let watchId=null,wakeSentinel=null,orientationAttached=false,motionAttached=false,reportRendering=false,reportSnapshot=null;
   const tileCache=new Map(),MAX_CACHE=192;
   function getMapTile(z,x,y) {
     const n=2**z,wrappedX=((x%n)+n)%n;
@@ -596,7 +596,7 @@ button:disabled { opacity:.5; cursor:default; }
   window.addEventListener('orientationchange',()=>setTimeout(applyOrientationRotation,180));
   if(window.screen&&window.screen.orientation&&window.screen.orientation.addEventListener)window.screen.orientation.addEventListener('change',()=>setTimeout(applyOrientationRotation,180));
   function handleOrientation(e){
-    if(state.demoMode||state.tripEnded)return;
+    if(state.demoMode)return;
     if(typeof e.beta==='number'&&typeof e.gamma==='number'){
       state.deviceBeta=e.beta;state.deviceGamma=e.gamma;
       const angles=screenCompensate(e.beta,e.gamma);
@@ -606,7 +606,7 @@ button:disabled { opacity:.5; cursor:default; }
     if(typeof e.webkitCompassHeading==='number'&&Number.isFinite(e.webkitCompassHeading)&&state.targetSpeedKmh<5)state.targetHeading=e.webkitCompassHeading;
   }
   function handleMotion(e){
-    if(state.demoMode||state.tripEnded)return;
+    if(state.demoMode)return;
     const a=e.acceleration;if(!a||a.x==null||a.y==null)return;
     const t=screenAngle()*Math.PI/180,x=a.x*Math.cos(t)-a.y*Math.sin(t),y=a.x*Math.sin(t)+a.y*Math.cos(t);
     state.latG=state.latG*.7+(x/9.81)*.3;
@@ -646,7 +646,7 @@ button:disabled { opacity:.5; cursor:default; }
     state.sensorsActive=true;await setWakeLock(true);
   }
   function addRoutePoint(lat,lon,speed,alt,g,ts,accuracy,simulation=false){
-    if(state.tripEnded||(!simulation&&(accuracy==null||accuracy>50)))return;
+    if(!simulation&&(accuracy==null||accuracy>50))return;
     const last=state.route[state.route.length-1];
     const dist=last?haversineKm(last.lat,last.lon,lat,lon):0;
     if(last&&!state.pendingRouteBreak&&dist<.003&&ts-last.t<4000)return;
@@ -658,7 +658,7 @@ button:disabled { opacity:.5; cursor:default; }
     if(state.route.length>20000){state.route.splice(0,1000);state.route[0].breakBefore=true;}
   }
   function sampleHistory(t){
-    if(state.tripEnded||!state.sensorsActive||(!state.demoMode&&!state.hasRealGps))return;
+    if(!state.sensorsActive||(!state.demoMode&&!state.hasRealGps))return;
     if(t-state.lastSampleTime<1500)return;state.lastSampleTime=t;
     const g=Math.sqrt(1+state.latG**2+state.longG**2);
     if(!state.startedAt)state.startedAt=t;
@@ -666,7 +666,7 @@ button:disabled { opacity:.5; cursor:default; }
     if(state.history.length>20000)state.history.splice(0,1000);
   }
   function handlePosition(pos){
-    if(state.demoMode||state.tripEnded)return;
+    if(state.demoMode)return;
     const c=pos.coords,now=pos.timestamp||Date.now();
     if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return;
     state.lat=c.latitude;state.lon=c.longitude;state.hasRealGps=true;
@@ -686,7 +686,7 @@ button:disabled { opacity:.5; cursor:default; }
     if(c.accuracy!=null&&c.accuracy<50){state.lastCoords={lat:c.latitude,lon:c.longitude};state.lastFixTime=now;}
     addRoutePoint(c.latitude,c.longitude,state.targetSpeedKmh,c.altitude??state.targetAltitudeM,Math.sqrt(1+state.latG**2+state.longG**2),now,c.accuracy);
   }
-  function handlePositionError(e){if(!state.demoMode&&!state.tripEnded)setGpsStatus(e&&e.code===1?'GPS: DENIED':'GPS: NO SIGNAL','error');}
+  function handlePositionError(e){if(!state.demoMode)setGpsStatus(e&&e.code===1?'GPS: DENIED':'GPS: NO SIGNAL','error');}
   function calibrateGyro(flash=true){
     if(!state.hasOrientation&&!state.demoMode)return;
     state.zeroPitch=state.rawPitch;state.zeroRoll=state.rawRoll;
@@ -713,9 +713,9 @@ button:disabled { opacity:.5; cursor:default; }
   function changeMapZoom(delta){state.mapZoom=clamp(state.mapZoom+delta,state.minZoom,state.maxZoom);zoomLevelLabelEl.textContent=$('landscapeZoomLabel').textContent=`Z${state.mapZoom}`;}
   function resetTrip(){
     state.tripKm=0;state.peakSpeed=0;state.peakG=1;state.route=[];state.history=[];
-    state.startedAt=null;state.endedAt=null;state.tripEnded=false;state.lastSampleTime=0;state.lastCoords=null;state.lastFixTime=null;
+    state.startedAt=null;state.lastSampleTime=0;state.lastCoords=null;state.lastFixTime=null;state.pendingRouteBreak=false;
     tripDistEl.textContent='0.0';peakSpeedEl.textContent='0';peakGEl.textContent='1.00';
-    endTripBtn.disabled=false;endTripBtn.textContent='END TRIP';
+    saveTripBtn.disabled=false;saveTripBtn.textContent='SAVE TRIP';
   }
   $('initSensorsBtn').addEventListener('click',()=>startSensors(false));
   $('initDemoBtn').addEventListener('click',()=>startSensors(true));
@@ -730,16 +730,24 @@ button:disabled { opacity:.5; cursor:default; }
   awakeBtn.addEventListener('click',()=>setWakeLock(!state.wantAwake));
   $('closeReportBtn').addEventListener('click',()=>{reportOverlay.classList.remove('open');});
   $('shareReportBtn').addEventListener('click',shareReport);
-  endTripBtn.addEventListener('click',async()=>{
+  // A saved report freezes its own data; the live trip and GPS continue uninterrupted.
+  function captureTripSnapshot(){
+    return {savedAt:Date.now(),startedAt:state.startedAt,tripKm:state.tripKm,
+      peakSpeed:state.peakSpeed,peakG:state.peakG,speedKmh:state.speedKmh,
+      altitudeM:state.altitudeM,lat:state.lat,lon:state.lon,
+      route:state.route.map(p=>({...p})),history:state.history.map(p=>({...p}))};
+  }
+  saveTripBtn.addEventListener('click',async()=>{
     if(reportRendering)return;
-    state.tripEnded=true;state.endedAt=Date.now();endTripBtn.disabled=true;endTripBtn.textContent='TRIP ENDED';
-    reportOverlay.classList.add('open');reportRendering=true;
-    $('shareReportBtn').disabled=true;
-    try{await buildReport();$('shareReportBtn').disabled=false;}finally{reportRendering=false;}
+    const snapshot=captureTripSnapshot();
+    reportSnapshot=snapshot;reportOverlay.classList.add('open');reportOverlay.scrollTop=0;reportRendering=true;
+    $('shareReportBtn').disabled=true;saveTripBtn.disabled=true;
+    try{await buildReport(snapshot);$('shareReportBtn').disabled=false;}
+    catch(err){alert(`Trip snapshot unavailable: ${err.message}`);reportOverlay.classList.remove('open');}
+    finally{reportRendering=false;saveTripBtn.disabled=false;}
   });
   let demoTime=0;
   function updateState(dt){
-    if(state.tripEnded)return;
     if(state.demoMode){
       demoTime+=dt;
       state.targetSpeedKmh=90+Math.sin(demoTime*.25)*62;
@@ -921,26 +929,38 @@ button:disabled { opacity:.5; cursor:default; }
     }
     ctx.restore();
   }
-  function reportFitBounds(route,W,H){
-    const points=route.length?route:[{lat:state.lat,lon:state.lon}];
-    let minLat=90,maxLat=-90,minLon=180,maxLon=-180;
-    for(const p of points){minLat=Math.min(minLat,p.lat);maxLat=Math.max(maxLat,p.lat);minLon=Math.min(minLon,p.lon);maxLon=Math.max(maxLon,p.lon);}
-    const lat=(minLat+maxLat)/2,lon=(minLon+maxLon)/2,spanLat=Math.max(.003,maxLat-minLat),spanLon=Math.max(.003,maxLon-minLon);
-    let zoom=18;
-    for(;zoom>1;zoom--){
-      const tl=latLonToTileCoords(lat+spanLat*.65,lon-spanLon*.65,zoom),br=latLonToTileCoords(lat-spanLat*.65,lon+spanLon*.65,zoom);
-      if(Math.abs(br.x-tl.x)*256<W*.86&&Math.abs(br.y-tl.y)*256<H*.8)break;
+  function reportFitBounds(route,W,H,fallbackLat,fallbackLon){
+    // Continuous Mercator zoom avoids large jumps between whole-number tile levels.
+    // Fit the actual route within 94% of map width and 90% of height.
+    const points=route.length?route:[{lat:fallbackLat,lon:fallbackLon}];
+    const first=latLonToTileCoords(points[0].lat,points[0].lon,0);
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    for(const p of points){
+      const projected=latLonToTileCoords(p.lat,p.lon,0);
+      // Keep trips crossing the international date line in one continuous frame.
+      const x=projected.x+Math.round(first.x-projected.x);
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+      minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y);
     }
-    return {lat,lon,zoom:clamp(zoom,1,18)};
+    const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
+    const lat=Math.atan(Math.sinh(Math.PI*(1-2*midY)))*180/Math.PI;
+    const lon=midX*360-180;
+    const spanX=Math.max(maxX-minX,1e-9),spanY=Math.max(maxY-minY,1e-9);
+    const zoom=clamp(Math.log2(Math.min(W*.94/(256*spanX),H*.90/(256*spanY))),1,19.25);
+    return {lat,lon,zoom};
   }
-  async function reportBackgroundMap(ctx,x,y,w,h,route){
-    const center=reportFitBounds(route,w,h),t=latLonToTileCoords(center.lat,center.lon,center.zoom),tileSize=256,baseX=Math.floor(t.x),baseY=Math.floor(t.y),fx=(t.x-baseX)*tileSize,fy=(t.y-baseY)*tileSize;
+  async function reportBackgroundMap(ctx,x,y,w,h,route,snapshot){
+    const center=reportFitBounds(route,w,h,snapshot.lat,snapshot.lon);
+    // CARTO raster tiles remain integer zoom; scaling them lets route framing be fractional.
+    const tileZoom=Math.min(18,Math.floor(center.zoom)),tileSize=256*2**(center.zoom-tileZoom);
+    const t=latLonToTileCoords(center.lat,center.lon,tileZoom),baseX=Math.floor(t.x),baseY=Math.floor(t.y);
+    const fx=(t.x-baseX)*tileSize,fy=(t.y-baseY)*tileSize;
     const coords=[];
     const radius=Math.ceil(Math.max(w,h)/(2*tileSize))+2;
     for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
       const drawX=w/2+dx*tileSize-fx,drawY=h/2+dy*tileSize-fy;
       if(drawX> w||drawY>h||drawX+tileSize<0||drawY+tileSize<0)continue;
-      const tile=getMapTile(center.zoom,baseX+dx,baseY+dy);if(tile)coords.push({tile,drawX,drawY});
+      const tile=getMapTile(tileZoom,baseX+dx,baseY+dy);if(tile)coords.push({tile,drawX,drawY});
     }
     // Do not stall a trip report for slow or unavailable network connections.
     await Promise.race([Promise.allSettled(coords.map(o=>o.tile.promise)),new Promise(resolve=>setTimeout(resolve,4500))]);
@@ -948,14 +968,16 @@ button:disabled { opacity:.5; cursor:default; }
     for(let gy=0;gy<h;gy+=48){ctx.strokeStyle='#1e2d4477';ctx.beginPath();ctx.moveTo(x,y+gy);ctx.lineTo(x+w,y+gy);ctx.stroke();}
     for(let gx=0;gx<w;gx+=48){ctx.strokeStyle='#1e2d4477';ctx.beginPath();ctx.moveTo(x+gx,y);ctx.lineTo(x+gx,y+h);ctx.stroke();}
     let tileCount=0;
-    for(const o of coords){if(o.tile.loaded){try{ctx.drawImage(o.tile.img,x+o.drawX,y+o.drawY,256,256);tileCount++;}catch(_){}}}
-    const project=p=>{const a=latLonToTileCoords(p.lat,p.lon,center.zoom);return {x:x+w/2+(a.x-t.x)*256,y:y+h/2+(a.y-t.y)*256};};
+    for(const o of coords){if(o.tile.loaded){try{ctx.drawImage(o.tile.img,x+o.drawX,y+o.drawY,tileSize,tileSize);tileCount++;}catch(_){}}}
+    const project=p=>{const a=latLonToTileCoords(p.lat,p.lon,tileZoom),n=2**tileZoom;
+      const deltaX=a.x-t.x-Math.round((a.x-t.x)/n)*n;
+      return {x:x+w/2+deltaX*tileSize,y:y+h/2+(a.y-t.y)*tileSize};};
     if(route.length>1){
       // Dark outline behind continuous speed-coloured track.
       ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle='#06101b';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=9;
       for(let i=1;i<route.length;i++)if(!route[i].breakBefore&&haversineKm(route[i-1].lat,route[i-1].lon,route[i].lat,route[i].lon)<1.2){const a=project(route[i-1]),b=project(route[i]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
       ctx.restore();
-      drawSoftRoute(ctx,route,project,5);
+      drawSoftRoute(ctx,route,project,6);
       const first=project(route[0]),last=project(route[route.length-1]);
       for(const [p,color,r]of [[first,COLORS.green,7],[last,COLORS.cyan,9]]){ctx.fillStyle='#05080d';ctx.beginPath();ctx.arc(p.x,p.y,r+3,0,TAU);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();}
     }
@@ -986,20 +1008,20 @@ button:disabled { opacity:.5; cursor:default; }
     ctx.fillStyle=COLORS.dim;ctx.textAlign='left';ctx.font='10px sans-serif';
     ctx.fillText('START',plotX,y+h-8);ctx.textAlign='right';ctx.fillText('END',plotX+plotW,y+h-8);
   }
-  async function buildReport(){
+  async function buildReport(snapshot){
     const canvas=reportCanvas,ctx=reportCtx;
     const W=960,H=1536;canvas.width=W;canvas.height=H;
     ctx.fillStyle='#05080d';ctx.fillRect(0,0,W,H);
     const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0d1827');bg.addColorStop(1,'#05080d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-    ctx.textAlign='left';ctx.fillStyle=COLORS.cyan;ctx.font='800 35px sans-serif';ctx.fillText('AERO-DRIVE  /  TRIP REPORT',38,58);
-    const start=state.startedAt||state.endedAt||Date.now(),end=state.endedAt||Date.now();
+    ctx.textAlign='left';ctx.fillStyle=COLORS.cyan;ctx.font='800 35px sans-serif';ctx.fillText('AERO-DRIVE  /  TRIP SNAPSHOT',38,58);
+    const start=snapshot.startedAt||snapshot.savedAt,end=snapshot.savedAt;
     ctx.fillStyle='#9db0c8';ctx.font='18px sans-serif';ctx.fillText(`${new Date(start).toLocaleString()}  —  ${new Date(end).toLocaleString()}`,40,89);
-    const data=[['DISTANCE',`${state.tripKm.toFixed(2)} KM`],['PEAK SPEED',`${state.peakSpeed} KM/H`],['PEAK G',`${state.peakG.toFixed(2)} G`],['DURATION',`${Math.floor((end-start)/60000)}m ${Math.floor(((end-start)%60000)/1000)}s`]];
+    const data=[['DISTANCE',`${snapshot.tripKm.toFixed(2)} KM`],['PEAK SPEED',`${snapshot.peakSpeed} KM/H`],['PEAK G',`${snapshot.peakG.toFixed(2)} G`],['DURATION',`${Math.floor((end-start)/60000)}m ${Math.floor(((end-start)%60000)/1000)}s`]];
     for(let i=0;i<4;i++){const x=40+i*220;ctx.fillStyle='#111d2e';ctx.fillRect(x,107,207,72);ctx.fillStyle=COLORS.dim;ctx.font='bold 13px sans-serif';ctx.fillText(data[i][0],x+12,129);ctx.fillStyle='#f0f4f8';ctx.font='bold 23px sans-serif';ctx.fillText(data[i][1],x+12,162);}
-    await reportBackgroundMap(ctx,40,200,880,510,state.route);
+    await reportBackgroundMap(ctx,40,200,880,510,snapshot.route,snapshot);
     const legend=[['0–69 KM/H',COLORS.green],['70–119 KM/H',COLORS.amber],['120+ KM/H',COLORS.red]];
     for(let i=0;i<legend.length;i++){const [label,color]=legend[i];ctx.fillStyle=color;ctx.fillRect(52+i*288,724,22,6);ctx.fillStyle='#d0dce9';ctx.font='bold 15px sans-serif';ctx.fillText(label,82+i*288,732);}
-    const samples=state.history.length?state.history:[{t:start,speed:state.speedKmh,alt:state.altitudeM,g:state.peakG}];
+    const samples=snapshot.history.length?snapshot.history:[{t:start,speed:snapshot.speedKmh,alt:snapshot.altitudeM,g:snapshot.peakG}];
     drawGraph(ctx,samples,'speed',40,760,880,224,'GROUND SPEED','KM/H',COLORS.green);
     drawGraph(ctx,samples,'alt',40,1000,880,224,'ELEVATION','M',COLORS.amber);
     drawGraph(ctx,samples,'g',40,1240,880,224,'G-FORCE','G',COLORS.cyan);
@@ -1011,7 +1033,7 @@ button:disabled { opacity:.5; cursor:default; }
     const btn=$('shareReportBtn');btn.disabled=true;
     try{
       const blob=await reportToBlob();if(!blob)throw Error('Could not generate PNG');
-      const file=new File([blob],`AERO-DRIVE-Trip-${new Date(state.endedAt||Date.now()).toISOString().slice(0,10)}.png`,{type:'image/png'});
+      const file=new File([blob],`AERO-DRIVE-Trip-${new Date(reportSnapshot?.savedAt||Date.now()).toISOString().replace(/[:.]/g,'-')}.png`,{type:'image/png'});
       if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
         try{await navigator.share({files:[file],title:'AERO-DRIVE Trip Report'});return;}catch(e){if(e.name==='AbortError')return;}
       }
