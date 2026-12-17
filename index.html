@@ -345,7 +345,7 @@
  max-width: 290px;
  }
 
-/* Dual-layout extensions. Portrait retains the original PFD/HSI stack. */
+/* Dual-layout extensions. Portrait order: PFD, controls, HSI/map, telemetry. */
 html, body { height:100dvh; }
 .app-container { min-height:0; }
 .app-container > * { min-width:0; }
@@ -441,6 +441,20 @@ button:disabled { opacity:.5; cursor:default; }
  <canvas id="pfdCanvas"></canvas>
  </div>
 
+ <!-- Action Controls (between attitude and bearing/map in portrait) -->
+ <div class="controls-wrap">
+ <div class="controls-bar">
+ <button class="primary" id="calGyroBtn">⊕ ZERO</button>
+ <button class="active-green" id="mapToggleBtn">MAP: ON</button>
+ <button id="demoToggleBtn">SIM: OFF</button>
+ <button class="reset-btn" id="resetTripBtn">RST</button>
+ </div>
+  <div class="aux-controls">
+    <button class="active-green" id="awakeBtn">☀ AWAKE: ON</button>
+    <button class="primary" id="saveTripBtn">SAVE TRIP</button>
+  </div>
+  </div>
+
  <!-- Horizontal Situation Indicator + Track-Up Map Overlay + Zoom Buttons -->
  <div class="hsi-card">
  <canvas id="mapCanvas"></canvas>
@@ -488,19 +502,7 @@ button:disabled { opacity:.5; cursor:default; }
  </div>
  </div>
 
- <!-- Action Controls -->
- <div class="controls-wrap">
- <div class="controls-bar">
- <button class="primary" id="calGyroBtn">⊕ ZERO</button>
- <button class="active-green" id="mapToggleBtn">MAP: ON</button>
- <button id="demoToggleBtn">SIM: OFF</button>
- <button class="reset-btn" id="resetTripBtn">RST</button>
- </div>
-  <div class="aux-controls">
-    <button class="active-green" id="awakeBtn">☀ AWAKE: ON</button>
-    <button class="primary" id="saveTripBtn">SAVE TRIP</button>
-  </div>
-  </div>
+
 </div>
 <div class="report-overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-label="Trip report">
   <div class="report-panel">
