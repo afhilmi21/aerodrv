@@ -1,167 +1,242 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b12">
-<title>AERO-DRIVE PFD • by AFH</title>
-<style>
-:root{--bg:#070b12;--panel:#0c131f;--border:#1e2d44;--cyan:#00e5ff;--green:#00e676;--amber:#ffab00;--red:#ff3d00;--dim:#7a8fa6}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#f0f4f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}button{font:750 11px inherit;font-family:inherit;font-weight:750;color:var(--cyan);background:#111c2e;border:1px solid var(--cyan);border-radius:8px;cursor:pointer;touch-action:manipulation;min-height:35px}button:active{background:#00e5ff33}button:focus-visible{outline:2px solid white;outline-offset:2px}.active{color:var(--green);border-color:var(--green);background:#00e67622}.demo{color:var(--amber);border-color:var(--amber);background:#ffab0022}.muted{color:var(--dim);border-color:var(--border)}
-.app{height:100dvh;min-height:570px;max-width:600px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 9px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-rows:34px minmax(180px,1.28fr) auto minmax(140px,.9fr) 108px;gap:7px;background:linear-gradient(#090f18,#05080d)}
-.top{grid-row:1;grid-column:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);font-size:11px;font-weight:800;white-space:nowrap}.brand{color:var(--cyan)}.gps{color:var(--green);font-size:10px}.gps.wait{color:var(--amber)}.gps.error{color:var(--red)}.mode-pill{border:1px solid #00e5ff66;padding:3px 7px;border-radius:4px;color:var(--cyan);background:#00e5ff20}
-.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--border);border-radius:10px;min-width:0;min-height:0}.pfd{grid-row:2}.controls{grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.controls button{min-height:35px;padding:3px}.nav{grid-row:4;display:grid;grid-template-columns:1fr 1.25fr;gap:7px;min-height:0}.bearing{background:#080e17}.mapbox{background:#080e17}.panel canvas{display:block;width:100%;height:100%}.zoom{position:absolute;bottom:5px;left:5px;z-index:2;display:flex;flex-direction:column;gap:4px}.zoom.hidden{display:none}.zoom button{min-width:30px;min-height:29px;font-size:18px}.zoom span{background:#05080dc9;color:var(--dim);font-size:10px;text-align:center;padding:2px}.bottom{grid-row:5;display:grid;grid-template-columns:105px 1fr;gap:7px;min-height:0}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}.stat{background:#ffffff05;border-left:2px solid var(--border);border-radius:5px;padding:5px;display:flex;flex-direction:column;justify-content:center;min-width:0}.label{color:var(--dim);font-size:9px;letter-spacing:.3px}.value{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{color:var(--cyan);font-size:10px}
-.overlay{position:fixed;inset:0;background:#05080df4;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:24px}.overlay.hidden,.report.hidden{display:none}.overlay h1{color:var(--cyan);font-size:24px;margin:0;letter-spacing:1px}.overlay p{color:var(--dim);font-size:14px;line-height:1.5;max-width:350px;margin:0}.overlay button{width:min(300px,100%);height:47px}.overlay small{color:var(--dim);max-width:330px;line-height:1.5}
-.report{position:fixed;inset:0;z-index:30;background:#05080d;display:flex;flex-direction:column}.report-bar{display:flex;align-items:center;gap:9px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:#0d1827;border-bottom:1px solid var(--border)}.report-bar strong{color:var(--cyan);font-size:12px;flex:1}.report-bar button{padding:7px 12px}.report-scroll{overflow-y:auto;flex:1;padding:10px;overscroll-behavior:contain;text-align:center}.report-scroll canvas{width:min(100%,560px);height:auto;display:block;margin:auto;border:1px solid var(--border);border-radius:7px}.report-note{color:var(--dim);font-size:11px;margin:10px auto 20px;max-width:560px;line-height:1.5}
-@media(orientation:landscape){.app{height:100dvh;min-height:0;max-width:none;grid-template-columns:minmax(200px,1.28fr) minmax(95px,.46fr) minmax(160px,.78fr) minmax(185px,1.12fr);grid-template-rows:32px minmax(0,1fr) 68px;gap:6px;padding:5px max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}.top{grid-row:1;grid-column:1/-1}.pfd{grid-row:2;grid-column:1}.controls{grid-row:2;grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));align-self:stretch}.controls button{min-height:0;padding:2px;font-size:10px}.nav{grid-row:2;grid-column:3/5;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px}.bottom{grid-row:3;grid-column:1/-1;grid-template-columns:80px 1fr;gap:6px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stat{padding:4px}.value{font-size:14px}.label{font-size:8px}}
-@media(orientation:landscape) and (max-height:440px){.app{grid-template-rows:27px minmax(0,1fr) 51px}.controls button{font-size:9px}.stats{padding:3px}.value{font-size:12px}.top{padding:3px 8px}.label{font-size:8px}}
-@media(orientation:portrait) and (max-height:690px){.app{grid-template-rows:30px minmax(150px,1.15fr) auto minmax(115px,.8fr) 93px;gap:4px}.controls button{min-height:31px}.stats{padding:4px}.value{font-size:13px}}
-</style>
-</head>
-<body>
-<div class="overlay" id="overlay"><h1>AERO-DRIVE PFD</h1><p>GPS speed, calibrated horizon, bearing, CARTO moving map and speed-coloured route. Rotate between portrait and landscape at any time.</p><button id="start">ENGAGE SENSORS &amp; GPS</button><button class="muted" id="startDemo">LAUNCH FLIGHT SIM DEMO</button><small>For stationary/passenger demonstration only. Not a certified attitude or navigation instrument. Live GPS and motion permissions require HTTPS or localhost.</small></div>
-<main class="app">
-<header class="top"><span class="brand">AERO-DRIVE</span><span class="gps wait" id="gps">GPS: ACQUIRING</span><span class="mode-pill" id="modePill">by AFH</span></header>
-<section class="panel pfd" aria-label="Attitude and speed"><canvas id="pfdCanvas"></canvas></section>
-<nav class="controls" aria-label="Dashboard controls"><button id="zero">⊕ ZERO</button><button id="mapToggle" class="active">MAP: ON</button><button id="simToggle">SIM: OFF</button><button id="reset" class="muted">RST</button><button id="awake">AWAKE: OFF</button><button id="save">SAVE TRIP</button></nav>
-<section class="nav" aria-label="Bearing and moving map"><div class="panel bearing"><canvas id="hsiCanvas" aria-label="Heading compass"></canvas></div><div class="panel mapbox"><canvas id="mapCanvas" aria-label="Track-up map"></canvas><div class="zoom" id="zoom"><button id="plus" aria-label="Zoom in">+</button><span id="zoomLabel">Z15</span><button id="minus" aria-label="Zoom out">−</button></div></div></section>
-<section class="bottom"><div class="panel"><canvas id="gCanvas" aria-label="G meter"></canvas></div><div class="panel stats"><div class="stat"><span class="label">PEAK SPEED</span><span class="value"><span id="peakSpeed">0</span> <span class="unit">KM/H</span></span></div><div class="stat"><span class="label">TRIP DIST</span><span class="value"><span id="tripDist">0.0</span> <span class="unit">KM</span></span></div><div class="stat"><span class="label">PEAK G-LOAD</span><span class="value"><span id="peakG">1.00</span> <span class="unit">G</span></span></div><div class="stat"><span class="label">GPS ACC</span><span class="value"><span id="gpsAcc">--</span> <span class="unit">M</span></span></div></div></section>
-</main>
-<section class="report hidden" id="report" role="dialog" aria-modal="true" aria-label="Trip snapshot"><div class="report-bar"><strong>TRIP SNAPSHOT • by AFH</strong><button id="share">SHARE</button><button class="muted" id="closeReport">CLOSE</button></div><div class="report-scroll"><canvas id="reportCanvas" width="1000" height="1840"></canvas><p class="report-note">Snapshot only: closing this screen does not stop tracking. SAVE TRIP again to include subsequent journey points. RST clears the active trip.</p></div></section>
-<script>
-(()=>{'use strict';
-// Replace only this constant if you need to rotate your CARTO credential.
-const CARTO_API_KEY='cb1_5qfn_1_10293b1a7aacae2a62d03bec';
-const SPEED_LIMITS={amber:70,red:120};
-const C={cyan:'#00e5ff',green:'#00e676',amber:'#ffab00',red:'#ff3d00',dim:'#7a8fa6'};
-const $=id=>document.getElementById(id);
-const canvas={pfd:$('pfdCanvas'),map:$('mapCanvas'),hsi:$('hsiCanvas'),g:$('gCanvas')};
-const ctx=Object.fromEntries(Object.entries(canvas).map(([k,v])=>[k,v.getContext('2d')]));
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const rad=x=>x*Math.PI/180;
-const deg=x=>x*180/Math.PI;
+  
+<!DOCTYPE html>  
+<html lang="en">  
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">  
+<meta charset="utf-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">  
+<meta name="theme-color" content="#070b12">  
+<title>AERO-DRIVE PFD • by AFH</title>  
+<style>  
+:root{--bg:#070b12;--panel:#0c131f;--border:#1e2d44;--cyan:#00e5ff;--green:#00e676;--amber:#ffab00;--red:#ff3d00;--dim:#7a8fa6}  
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#f0f4f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}button{font:750 11px inherit;font-family:inherit;font-weight:750;color:var(--cyan);background:#111c2e;border:1px solid var(--cyan);border-radius:8px;cursor:pointer;touch-action:manipulation;min-height:35px}button:active{background:#00e5ff33}button:focus-visible{outline:2px solid white;outline-offset:2px}.active{color:var(--green);border-color:var(--green);background:#00e67622}.demo{color:var(--amber);border-color:var(--amber);background:#ffab0022}.muted{color:var(--dim);border-color:var(--border)}  
+.app{height:100dvh;min-height:570px;max-width:600px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 9px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-rows:34px minmax(180px,1.28fr) auto minmax(140px,.9fr) 108px;gap:7px;background:linear-gradient(#090f18,#05080d)}  
+.top{grid-row:1;grid-column:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);font-size:11px;font-weight:800;white-space:nowrap}.brand{color:var(--cyan)}.gps{color:var(--green);font-size:10px}.gps.wait{color:var(--amber)}.gps.error{color:var(--red)}.mode-pill{border:1px solid #00e5ff66;padding:3px 7px;border-radius:4px;color:var(--cyan);background:#00e5ff20}  
+.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--border);border-radius:10px;min-width:0;min-height:0}.pfd{grid-row:2}.controls{grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.controls button{min-height:35px;padding:3px}.nav{grid-row:4;position:relative;display:block;min-height:0}.mapbox{position:relative;width:100%;height:100%;background:#080e17}.bearing{position:absolute;right:7px;top:7px;z-index:3;width:clamp(103px,32%,150px);height:clamp(103px,74%,150px);background:#061322e8;border:1px solid #36536c;box-shadow:0 3px 14px #000b;pointer-events:none}.panel canvas{display:block;width:100%;height:100%}.zoom{position:absolute;bottom:5px;left:5px;z-index:2;display:flex;flex-direction:column;gap:4px}.zoom.hidden{display:none}.zoom button{min-width:30px;min-height:29px;font-size:18px}.zoom span{background:#05080dc9;color:var(--dim);font-size:10px;text-align:center;padding:2px}.bottom{grid-row:5;display:grid;grid-template-columns:105px 1fr;gap:7px;min-height:0}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}.stat{background:#ffffff05;border-left:2px solid var(--border);border-radius:5px;padding:5px;display:flex;flex-direction:column;justify-content:center;min-width:0}.label{color:var(--dim);font-size:9px;letter-spacing:.3px}.value{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{color:var(--cyan);font-size:10px}  
+.overlay{position:fixed;inset:0;background:#05080df4;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:24px}.overlay.hidden,.report.hidden{display:none}.overlay h1{color:var(--cyan);font-size:24px;margin:0;letter-spacing:1px}.overlay p{color:var(--dim);font-size:14px;line-height:1.5;max-width:350px;margin:0}.overlay button{width:min(300px,100%);height:47px}.overlay small{color:var(--dim);max-width:330px;line-height:1.5}  
+.report{position:fixed;inset:0;z-index:30;background:#05080d;display:flex;flex-direction:column}.report-bar{display:flex;align-items:center;gap:9px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:#0d1827;border-bottom:1px solid var(--border)}.report-bar strong{color:var(--cyan);font-size:12px;flex:1}.report-bar button{padding:7px 12px}.report-scroll{overflow-y:auto;flex:1;padding:10px;overscroll-behavior:contain;text-align:center}.report-scroll canvas{width:min(100%,560px);height:auto;display:block;margin:auto;border:1px solid var(--border);border-radius:7px}.report-note{color:var(--dim);font-size:11px;margin:10px auto 20px;max-width:560px;line-height:1.5}  
+@media(orientation:landscape){.app{height:100dvh;min-height:0;max-width:none;grid-template-columns:minmax(200px,1.28fr) minmax(95px,.46fr) minmax(160px,.78fr) minmax(185px,1.12fr);grid-template-rows:32px minmax(0,1fr) 68px;gap:6px;padding:5px max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}.top{grid-row:1;grid-column:1/-1}.pfd{grid-row:2;grid-column:1}.controls{grid-row:2;grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));align-self:stretch}.controls button{min-height:0;padding:2px;font-size:10px}.nav{grid-row:2;grid-column:3/5}.bottom{grid-row:3;grid-column:1/-1;grid-template-columns:80px 1fr;gap:6px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stat{padding:4px}.value{font-size:14px}.label{font-size:8px}}  
+@media(orientation:landscape) and (max-height:440px){.app{grid-template-rows:27px minmax(0,1fr) 51px}.controls button{font-size:9px}.stats{padding:3px}.value{font-size:12px}.top{padding:3px 8px}.label{font-size:8px}}  
+@media(orientation:portrait) and (max-height:690px){.app{grid-template-rows:30px minmax(150px,1.15fr) auto minmax(115px,.8fr) 93px;gap:4px}.controls button{min-height:31px}.stats{padding:4px}.value{font-size:13px}}  
+</style>  
+</head>  
+<body>  
+<div class="overlay" id="overlay"><h1>AERO-DRIVE PFD</h1><p>GPS speed, calibrated horizon and integrated track-up map with bearing and speed-coloured route. Portrait and landscape share the same GPS course.</p><button id="start">ENGAGE SENSORS &amp; GPS</button><button class="muted" id="startDemo">LAUNCH FLIGHT SIM DEMO</button><small>For stationary/passenger demonstration only. Not a certified attitude or navigation instrument. Live GPS and motion permissions require HTTPS or localhost.</small></div>  
+<main class="app">  
+<header class="top"><span class="brand">AERO-DRIVE</span><span class="gps wait" id="gps">GPS: ACQUIRING</span><span class="mode-pill" id="modePill">by AFH</span></header>  
+<section class="panel pfd" aria-label="Attitude and speed"><canvas id="pfdCanvas"></canvas></section>  
+<nav class="controls" aria-label="Dashboard controls"><button id="zero">⊕ ZERO</button><button id="mapToggle" class="active">MAP: ON</button><button id="simToggle">SIM: OFF</button><button id="reset" class="muted">RST</button><button id="awake">AWAKE: OFF</button><button id="save">SAVE TRIP</button></nav>  
+<section class="nav" aria-label="Integrated bearing and track-up map"><div class="panel mapbox"><canvas id="mapCanvas" aria-label="Track-up moving map"></canvas><div class="panel bearing"><canvas id="hsiCanvas" aria-label="Geographic bearing compass"></canvas></div><div class="zoom" id="zoom"><button id="plus" aria-label="Zoom in">+</button><span id="zoomLabel">Z15</span><button id="minus" aria-label="Zoom out">−</button></div></div></section>  
+<section class="bottom"><div class="panel"><canvas id="gCanvas" aria-label="G meter"></canvas></div><div class="panel stats"><div class="stat"><span class="label">PEAK SPEED</span><span class="value"><span id="peakSpeed">0</span> <span class="unit">KM/H</span></span></div><div class="stat"><span class="label">TRIP DIST</span><span class="value"><span id="tripDist">0.0</span> <span class="unit">KM</span></span></div><div class="stat"><span class="label">PEAK G-LOAD</span><span class="value"><span id="peakG">1.00</span> <span class="unit">G</span></span></div><div class="stat"><span class="label">GPS ACC</span><span class="value"><span id="gpsAcc">--</span> <span class="unit">M</span></span></div></div></section>  
+</main>  
+<section class="report hidden" id="report" role="dialog" aria-modal="true" aria-label="Trip snapshot"><div class="report-bar"><strong>TRIP SNAPSHOT • by AFH</strong><button id="share">SHARE</button><button class="muted" id="closeReport">CLOSE</button></div><div class="report-scroll"><canvas id="reportCanvas" width="1000" height="1840"></canvas><p class="report-note">Snapshot only: closing this screen does not stop tracking. SAVE TRIP again to include subsequent journey points. RST clears the active trip.</p></div></section>  
+<script>  
+(()=>{'use strict';  
+// Replace only this constant if you need to rotate your CARTO credential.  
+const CARTO_API_KEY='cb1_5qfn_1_10293b1a7aacae2a62d03bec';  
+// Integrated map/HSI, true-north GPS course, filtered stationary fixes and eased camera.
+const SPEED_LIMITS={amber:70,red:120};  
+const C={cyan:'#00e5ff',green:'#00e676',amber:'#ffab00',red:'#ff3d00',dim:'#7a8fa6'};  
+const $=id=>document.getElementById(id);  
+const canvas={pfd:$('pfdCanvas'),map:$('mapCanvas'),hsi:$('hsiCanvas'),g:$('gCanvas')};  
+const ctx=Object.fromEntries(Object.entries(canvas).map(([k,v])=>[k,v.getContext('2d')]));  
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));  
+const rad=x=>x*Math.PI/180;  
+const deg=x=>x*180/Math.PI;  
 const wrap=x=>(x%360+360)%360;
-const speedColor=v=>v>=SPEED_LIMITS.red?C.red:v>=SPEED_LIMITS.amber?C.amber:C.green;
-const distance=(a,b,c,d)=>{const x=rad(c-a),y=rad(d-b),q=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 12742*Math.atan2(Math.sqrt(q),Math.sqrt(Math.max(0,1-q)));};
-const tileXY=(lat,lon,z)=>{lat=clamp(lat,-85.051128,85.051128);const n=2**z,r=rad(lat);return{x:(lon+180)/360*n,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};};
-const S={lat:3.1073,lon:101.6067,hasGps:false,accuracy:null,lastFix:0,lastCoords:null,speed:0,targetSpeed:0,alt:45,targetAlt:45,vsi:0,lastAlt:null,lastAltTime:0,heading:68,targetHeading:68,hasGpsCourse:false,rawBeta:0,rawGamma:0,attitude:{pitch:0,roll:0},zeroAttitude:{pitch:0,roll:0},pitch:0,roll:0,screenAngle:0,latG:0,longG:0,peakG:1,peakSpeed:0,trip:0,zoom:15,mapEnabled:true,demo:false,sensors:false,trail:[],telemetry:[],maxPoints:5000,lastTrailTime:0,lastTelemetryTime:0,segment:0,startedAt:Date.now(),wakeWanted:false,wakeLock:null};
-let watchId=null,demoTime=0,resizeTimer=null,layoutChanging=false,mapDirty=true,lastMapDraw=0;
-const cache=new Map(),CACHE_MAX=160;let reportTilesEnabled=true;
-function tile(z,x,y){const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;const key=`${z}/${x}/${y}`;if(cache.has(key)){const t=cache.get(key);cache.delete(key);cache.set(key,t);return t;}const entry={img:new Image(),ready:false,failed:false};entry.img.crossOrigin='anonymous';entry.img.onload=()=>{entry.ready=true;mapDirty=true;};entry.img.onerror=()=>{entry.failed=true;};const sub='abcd'[(x+y)%4];entry.img.src=`https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png?key=${encodeURIComponent(CARTO_API_KEY)}`;cache.set(key,entry);if(cache.size>CACHE_MAX)cache.delete(cache.keys().next().value);return entry;}
-function cssSize(c){const b=c.getBoundingClientRect();return{w:Math.max(0,b.width),h:Math.max(0,b.height)};}
-function resize(){const dpr=Math.min(window.devicePixelRatio||1,2.5);for(const c of Object.values(canvas)){const {w,h}=cssSize(c);const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr));if(c.width!==width||c.height!==height){c.width=width;c.height=height;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);}}mapDirty=true;}
-function scheduleResize(){layoutChanging=true;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{requestAnimationFrame(()=>{resize();layoutChanging=false;mapDirty=true;});},150);}
-// Sensor samples continue during a resize; only costly map rendering pauses.
-window.addEventListener('resize',scheduleResize,{passive:true});
-window.visualViewport?.addEventListener('resize',scheduleResize,{passive:true});
-screen.orientation?.addEventListener?.('change',()=>{refreshScreenAngle();scheduleResize();});
-window.addEventListener('orientationchange',()=>{refreshScreenAngle();scheduleResize();});
-function screenAngle(){const n=screen.orientation?.angle??window.orientation??0;return ((Number(n)||0)%360+360)%360;}
-function refreshScreenAngle(){S.screenAngle=screenAngle();}
-refreshScreenAngle();
-// Gravity-based screen-axis attitude. A single physical reference frame is used for both CSS layouts.
-// alpha is intentionally excluded: it is yaw and does not directly determine gravity tilt.
-function attitudeFromEuler(beta,gamma,angle){const b=rad(beta),g=rad(gamma),a=rad(angle);
- const gx=-Math.sin(g)*Math.cos(b),gy=Math.sin(b),gz=Math.cos(g)*Math.cos(b);
- const sx=Math.cos(a)*gx-Math.sin(a)*gy,sy=Math.sin(a)*gx+Math.cos(a)*gy;
- return{pitch:deg(Math.asin(clamp(sy,-1,1))),roll:deg(Math.atan2(-sx,gz))};}
-function currentAttitude(){return attitudeFromEuler(S.rawBeta,S.rawGamma,S.screenAngle);}
-function zero(){S.zeroAttitude=currentAttitude();$('zero').classList.add('active');setTimeout(()=>$('zero').classList.remove('active'),500);}
-function setGps(text,cls=''){$('gps').textContent=text;$('gps').className='gps '+cls;}
-function newSegment(){S.segment++;S.lastTrailTime=0;S.lastCoords=null;}
-function pushTelemetry(now=Date.now()){if(now-S.lastTelemetryTime<950)return;S.lastTelemetryTime=now;S.telemetry.push({t:now,speed:S.speed,alt:S.alt,g:Math.hypot(1,S.latG,S.longG)});if(S.telemetry.length>10000)S.telemetry.shift();}
-function record(lat,lon,speed,now=Date.now()){if(![lat,lon,speed].every(Number.isFinite)||speed<0)return;if(now-S.lastTrailTime<950)return;
- const prev=S.trail.at(-1);if(prev&&prev.segment===S.segment){const km=distance(prev.lat,prev.lon,lat,lon);if(km<.003)return;if(km>.2||now-prev.time>30000)newSegment();}
- S.trail.push({lat,lon,speed,time:now,segment:S.segment});S.lastTrailTime=now;if(S.trail.length>S.maxPoints)S.trail.shift();mapDirty=true;}
-function onPosition(pos){if(S.demo)return;const c=pos.coords,now=pos.timestamp||Date.now();if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return;
- S.accuracy=Number.isFinite(c.accuracy)?c.accuracy:null;$('gpsAcc').textContent=S.accuracy===null?'--':Math.round(S.accuracy);
- if(S.accuracy!==null&&S.accuracy>35){setGps('GPS: LOW ACC','wait');newSegment();return;}
- S.lat=c.latitude;S.lon=c.longitude;S.hasGps=true;S.lastFix=Date.now();setGps('GPS: FIX');
+const deltaAngle=(to,from)=>((to-from+540)%360)-180;
+const deltaLon=(to,from)=>((to-from+540)%360)-180;
+const geoBearing=(a,b,c,d)=>wrap(deg(Math.atan2(Math.sin(rad(d-b))*Math.cos(rad(c)),Math.cos(rad(a))*Math.sin(rad(c))-Math.sin(rad(a))*Math.cos(rad(c))*Math.cos(rad(d-b)))));
+const ease=(dt,tau)=>1-Math.exp(-dt/tau);  
+const speedColor=v=>v>=SPEED_LIMITS.red?C.red:v>=SPEED_LIMITS.amber?C.amber:C.green;  
+const distance=(a,b,c,d)=>{const x=rad(c-a),y=rad(d-b),q=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 12742*Math.atan2(Math.sqrt(q),Math.sqrt(Math.max(0,1-q)));};  
+const tileXY=(lat,lon,z)=>{lat=clamp(lat,-85.051128,85.051128);const n=2**z,r=rad(lat);return{x:(lon+180)/360*n,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};};  
+const S={lat:3.1073,lon:101.6067,hasGps:false,accuracy:null,lastFix:0,lastCoords:null,speed:0,targetSpeed:0,alt:45,targetAlt:45,vsi:0,lastAlt:null,lastAltTime:0,heading:68,targetHeading:68,hasGpsCourse:false,hasCompass:false,compassHeading:null,headingSource:'HELD',mapLat:3.1073,mapLon:101.6067,rawBeta:0,rawGamma:0,attitude:{pitch:0,roll:0},zeroAttitude:{pitch:0,roll:0},pitch:0,roll:0,screenAngle:0,latG:0,longG:0,peakG:1,peakSpeed:0,trip:0,zoom:15,mapEnabled:true,demo:false,sensors:false,trail:[],telemetry:[],maxPoints:5000,lastTrailTime:0,lastTelemetryTime:0,segment:0,startedAt:Date.now(),wakeWanted:false,wakeLock:null};  
+let watchId=null,demoTime=0,resizeTimer=null,layoutChanging=false,mapDirty=true,lastMapDraw=0;  
+const cache=new Map(),CACHE_MAX=160;let reportTilesEnabled=true;  
+function tile(z,x,y){const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;const key=`${z}/${x}/${y}`;if(cache.has(key)){const t=cache.get(key);cache.delete(key);cache.set(key,t);return t;}const entry={img:new Image(),ready:false,failed:false};entry.img.crossOrigin='anonymous';entry.img.onload=()=>{entry.ready=true;mapDirty=true;};entry.img.onerror=()=>{entry.failed=true;};const sub='abcd'[(x+y)%4];entry.img.src=`https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png?key=${encodeURIComponent(CARTO_API_KEY)}`;cache.set(key,entry);if(cache.size>CACHE_MAX)cache.delete(cache.keys().next().value);return entry;}  
+function cssSize(c){const b=c.getBoundingClientRect();return{w:Math.max(0,b.width),h:Math.max(0,b.height)};}  
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,2.5);for(const c of Object.values(canvas)){const {w,h}=cssSize(c);const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr));if(c.width!==width||c.height!==height){c.width=width;c.height=height;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);}}mapDirty=true;}  
+function scheduleResize(){layoutChanging=true;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{requestAnimationFrame(()=>{resize();layoutChanging=false;mapDirty=true;});},150);}  
+// Sensor samples continue during a resize; only costly map rendering pauses.  
+window.addEventListener('resize',scheduleResize,{passive:true});  
+window.visualViewport?.addEventListener('resize',scheduleResize,{passive:true});  
+screen.orientation?.addEventListener?.('change',()=>{refreshScreenAngle();scheduleResize();});  
+window.addEventListener('orientationchange',()=>{refreshScreenAngle();scheduleResize();});  
+function screenAngle(){const n=screen.orientation?.angle??window.orientation??0;return ((Number(n)||0)%360+360)%360;}  
+function refreshScreenAngle(){S.screenAngle=screenAngle();}  
+refreshScreenAngle();  
+// Gravity-based screen-axis attitude. A single physical reference frame is used for both CSS layouts.  
+// alpha is intentionally excluded: it is yaw and does not directly determine gravity tilt.  
+function attitudeFromEuler(beta,gamma,angle){const b=rad(beta),g=rad(gamma),a=rad(angle);  
+ const gx=-Math.sin(g)*Math.cos(b),gy=Math.sin(b),gz=Math.cos(g)*Math.cos(b);  
+ const sx=Math.cos(a)*gx-Math.sin(a)*gy,sy=Math.sin(a)*gx+Math.cos(a)*gy;  
+ return{pitch:deg(Math.asin(clamp(sy,-1,1))),roll:deg(Math.atan2(-sx,gz))};}  
+function currentAttitude(){return attitudeFromEuler(S.rawBeta,S.rawGamma,S.screenAngle);}  
+function zero(){S.zeroAttitude=currentAttitude();$('zero').classList.add('active');setTimeout(()=>$('zero').classList.remove('active'),500);}  
+function setGps(text,cls=''){$('gps').textContent=text;$('gps').className='gps '+cls;}  
+function newSegment(){S.segment++;S.lastTrailTime=0;S.lastCoords=null;}  
+function pushTelemetry(now=Date.now()){if(now-S.lastTelemetryTime<950)return;S.lastTelemetryTime=now;S.telemetry.push({t:now,speed:S.speed,alt:S.alt,g:Math.hypot(1,S.latG,S.longG)});if(S.telemetry.length>10000)S.telemetry.shift();}  
+function record(lat,lon,speed,now=Date.now()){if(![lat,lon,speed].every(Number.isFinite)||speed<0)return;if(now-S.lastTrailTime<950)return;  
+ const prev=S.trail.at(-1);if(prev&&prev.segment===S.segment){const km=distance(prev.lat,prev.lon,lat,lon);if(km<.003)return;if(km>.2||now-prev.time>30000)newSegment();}  
+ S.trail.push({lat,lon,speed,time:now,segment:S.segment});S.lastTrailTime=now;if(S.trail.length>S.maxPoints)S.trail.shift();mapDirty=true;}  
+function onPosition(pos){if(S.demo)return;const c=pos.coords,now=pos.timestamp||Date.now();
+ if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return;
+ S.accuracy=Number.isFinite(c.accuracy)?c.accuracy:null;
+ $('gpsAcc').textContent=S.accuracy===null?'--':Math.round(S.accuracy);
+ if(S.accuracy!==null&&S.accuracy>35){setGps('GPS: LOW ACC','wait');return;}
  const validSpeed=Number.isFinite(c.speed)&&c.speed>=0;
- if(validSpeed){S.targetSpeed=c.speed*3.6;S.peakSpeed=Math.max(S.peakSpeed,S.targetSpeed);$('peakSpeed').textContent=Math.round(S.peakSpeed);}else{S.targetSpeed=0;}
+ const kmh=validSpeed?c.speed*3.6:null;
+ const prior=S.lastCoords;
+ const delta=prior?distance(prior.lat,prior.lon,c.latitude,c.longitude):0;
+ const elapsed=prior?(now-prior.time)/1000:0;
+ // Reject stale or impossible fixes before they can shake the camera or route.
+ if(prior&&(elapsed<=0||(delta>.04&&elapsed>0&&delta/(elapsed/3600)>350))){return;}
+ S.hasGps=true;S.lastFix=Date.now();setGps('GPS: FIX');
+ if(validSpeed){S.targetSpeed=kmh;S.peakSpeed=Math.max(S.peakSpeed,kmh);$('peakSpeed').textContent=Math.round(S.peakSpeed);}
+ else S.targetSpeed=0;
  if(Number.isFinite(c.altitude)){S.targetAlt=c.altitude;if(S.lastAlt!==null){const dt=(now-S.lastAltTime)/1000;if(dt>.5&&dt<60)S.vsi=.7*S.vsi+.3*((c.altitude-S.lastAlt)/dt);}S.lastAlt=c.altitude;S.lastAltTime=now;}
- if(Number.isFinite(c.heading)&&c.heading>=0&&validSpeed&&S.targetSpeed>=5){S.targetHeading=wrap(c.heading);S.hasGpsCourse=true;}else if(S.targetSpeed<5){S.hasGpsCourse=false;}
- if(S.lastCoords){const km=distance(S.lastCoords.lat,S.lastCoords.lon,c.latitude,c.longitude),dt=(now-S.lastCoords.time)/1000;
- if(km>=.003&&km<.2&&dt>0&&km/(dt/3600)<350){S.trip+=km;$('tripDist').textContent=S.trip.toFixed(1);}else if(km>=.2||dt>30)newSegment();}
- S.lastCoords={lat:c.latitude,lon:c.longitude,time:now};record(c.latitude,c.longitude,validSpeed?c.speed*3.6:S.speed,now);pushTelemetry(now);mapDirty=true;
+ // GPS course is true ground track in degrees clockwise from north. It does
+ // not depend on screen.orientation, even in landscape-left/right.
+ let course=Number.isFinite(c.heading)&&c.heading>=0&&c.heading<360?wrap(c.heading):null;
+ if(course===null&&prior&&elapsed>.5&&elapsed<15&&delta>=Math.max(.012,(S.accuracy||0)*.001)){
+   course=geoBearing(prior.lat,prior.lon,c.latitude,c.longitude);
+ }
+ if(course!==null&&S.targetSpeed>=8){
+   S.targetHeading=S.hasGpsCourse?wrap(S.targetHeading+deltaAngle(course,S.targetHeading)*.38):course;
+   S.hasGpsCourse=true;S.headingSource='GPS TRACK';
+ }else if(S.targetSpeed<8){
+   // Keep the last track on slow stops: an iPhone can be mounted sideways.
+   S.hasGpsCourse=false;
+   if(S.compassHeading===null){S.headingSource='HELD';}
+ }
+ // Stationary noise below roughly the reported accuracy should not recenter.
+ const stationary=prior&&S.targetSpeed<4&&delta*1000<Math.max(6,(S.accuracy||0)*.7);
+ if(!stationary){
+   S.lat=c.latitude;S.lon=c.longitude;
+   if(prior){
+     if(delta>=.003&&delta<.2&&elapsed>0&&delta/(elapsed/3600)<350){S.trip+=delta;$('tripDist').textContent=S.trip.toFixed(1);}
+     else if(delta>=.2||elapsed>30)newSegment();
+   }
+   if(!prior){S.mapLat=S.lat;S.mapLon=S.lon;}
+   record(S.lat,S.lon,kmh??S.speed,now);
+   mapDirty=true;
+ }
+ // Update time on a stationary sample, but don't let it shift the map center.
+ S.lastCoords={lat:stationary?prior.lat:c.latitude,lon:stationary?prior.lon:c.longitude,time:now};
+ pushTelemetry(now);
 }
-function onOrientation(e){if(S.demo)return;if(Number.isFinite(e.beta))S.rawBeta=e.beta;if(Number.isFinite(e.gamma))S.rawGamma=e.gamma;
- // webkitCompassHeading describes the physical phone's top edge; compensate only this
- // compass fallback for the screen's top edge. GPS course never gets a 90° offset.
- if(Number.isFinite(e.webkitCompassHeading)&&!S.hasGpsCourse){S.targetHeading=wrap(e.webkitCompassHeading-S.screenAngle);}}
-function onMotion(e){if(S.demo)return;const a=e.acceleration;if(!a)return;const x=Number.isFinite(a.x)?a.x/9.81:0,z=Number.isFinite(a.z)?a.z/9.81:0;S.latG=.8*S.latG+.2*x;S.longG=.8*S.longG+.2*z;S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2);}
-async function ensureWake(){if(!S.wakeWanted||document.hidden||!navigator.wakeLock)return;try{S.wakeLock=await navigator.wakeLock.request('screen');S.wakeLock.addEventListener('release',()=>{S.wakeLock=null;}, {once:true});}catch(err){$('awake').title='Wake Lock unavailable in this browser';}}
-async function toggleWake(){S.wakeWanted=!S.wakeWanted;if(S.wakeWanted)await ensureWake();else{try{await S.wakeLock?.release();}catch(_){}S.wakeLock=null;}$('awake').textContent=S.wakeWanted?'AWAKE: ON':'AWAKE: OFF';$('awake').classList.toggle('active',S.wakeWanted);}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureWake();});
-async function start(demo){$('overlay').classList.add('hidden');resize();if(demo){setDemo(true);return;}if(S.sensors)return;S.sensors=true;
- // On iOS, the permission request is initiated directly within the click handler.
- const sensors=[['DeviceOrientationEvent','deviceorientation',onOrientation],['DeviceMotionEvent','devicemotion',onMotion]];
- const pending=sensors.map(async([name,event,fn])=>{const T=window[name];if(!T)return;try{const res=typeof T.requestPermission==='function'?await T.requestPermission():'granted';if(res==='granted')window.addEventListener(event,fn);}catch(_){}});
- await Promise.all(pending);
- if(navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPosition,()=>{if(!S.demo)setGps('GPS: NO SIGNAL','error');},{enableHighAccuracy:true,maximumAge:500,timeout:12000});}else setGps('GPS: UNSUPPORTED','error');
+function onOrientation(e){if(S.demo)return;
+ if(Number.isFinite(e.beta))S.rawBeta=e.beta;
+ if(Number.isFinite(e.gamma))S.rawGamma=e.gamma;
+ // iOS webkitCompassHeading is a geographic bearing of the device top.
+ // Do NOT subtract screen.orientation.angle: rotating the screen is not
+ // a geographic turn. A sideways mount needs its own physical calibration.
+ // Prefer GPS ground course while moving for vehicle heading.
+ if(Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0){
+   const raw=wrap(e.webkitCompassHeading);
+   S.compassHeading=S.compassHeading===null?raw:wrap(S.compassHeading+deltaAngle(raw,S.compassHeading)*.17);
+   S.hasCompass=true;
+ }
 }
-function setDemo(on){if(S.demo===on)return;S.demo=on;newSegment();S.lastAlt=null;S.lastAltTime=0;S.vsi=0;
- if(on){S.lat=3.1073;S.lon=101.6067;S.hasGps=false;S.targetHeading=68;S.heading=68;S.speed=S.targetSpeed=56;S.targetAlt=S.alt=45;demoTime=0;setGps('SIM: ACTIVE','wait');$('gpsAcc').textContent='--';}else{S.hasGpsCourse=false;S.targetSpeed=0;setGps('GPS: ACQUIRING','wait');}
- $('simToggle').textContent=on?'SIM: ON':'SIM: OFF';$('simToggle').classList.toggle('demo',on);mapDirty=true;}
-function resetTrip(){S.trip=0;S.peakSpeed=0;S.peakG=1;S.trail=[];S.telemetry=[];S.startedAt=Date.now();S.lastTrailTime=0;S.lastTelemetryTime=0;S.segment=0;S.lastCoords=null;$('tripDist').textContent='0.0';$('peakSpeed').textContent='0';$('peakG').textContent='1.00';mapDirty=true;}
-$('start').addEventListener('click',()=>start(false));$('startDemo').addEventListener('click',()=>start(true));$('zero').addEventListener('click',zero);
-$('simToggle').addEventListener('click',()=>setDemo(!S.demo));$('reset').addEventListener('click',resetTrip);$('awake').addEventListener('click',toggleWake);
-$('mapToggle').addEventListener('click',()=>{S.mapEnabled=!S.mapEnabled;$('mapToggle').textContent=S.mapEnabled?'MAP: ON':'MAP: OFF';$('mapToggle').classList.toggle('active',S.mapEnabled);$('zoom').classList.toggle('hidden',!S.mapEnabled);mapDirty=true;});
-function zoom(d){S.zoom=clamp(S.zoom+d,11,18);$('zoomLabel').textContent='Z'+S.zoom;mapDirty=true;}$('plus').addEventListener('click',()=>zoom(1));$('minus').addEventListener('click',()=>zoom(-1));
-function update(dt){if(S.demo){demoTime+=dt;S.targetSpeed=95+46*Math.sin(demoTime*.16);S.targetAlt=45+14*Math.sin(demoTime*.11);S.vsi=1.54*Math.cos(demoTime*.11);S.targetHeading=wrap(68+32*Math.sin(demoTime*.13));const km=S.speed/3600*dt,hd=rad(S.heading);S.lat+=km/111.32*Math.cos(hd);S.lon+=km/(111.32*Math.max(.05,Math.cos(rad(S.lat))))*Math.sin(hd);S.trip+=km;$('tripDist').textContent=S.trip.toFixed(1);record(S.lat,S.lon,S.speed);const r=8.5*Math.sin(demoTime*.55),p=3.2*Math.cos(demoTime*.35);S.roll+=(r-S.roll)*Math.min(1,dt*8);S.pitch+=(p-S.pitch)*Math.min(1,dt*8);S.latG=-r/22;S.longG=.18*Math.cos(demoTime*.4);S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2);}
- else{const a=currentAttitude();S.attitude=a;const dp=clamp(a.pitch-S.zeroAttitude.pitch,-30,30),dr=clamp(((a.roll-S.zeroAttitude.roll+540)%360)-180,-45,45);S.pitch+=(dp-S.pitch)*Math.min(1,dt*10);S.roll+=(dr-S.roll)*Math.min(1,dt*10);if(S.hasGps&&Date.now()-S.lastFix>10000){S.targetSpeed=0;S.hasGpsCourse=false;setGps('GPS: STALE','wait');}}
- S.speed+=(S.targetSpeed-S.speed)*Math.min(1,dt*9);S.alt+=(S.targetAlt-S.alt)*Math.min(1,dt*9);const d=((S.targetHeading-S.heading+540)%360)-180;S.heading=wrap(S.heading+d*Math.min(1,dt*8));if(S.demo){S.peakSpeed=Math.max(S.peakSpeed,S.speed);$('peakSpeed').textContent=Math.round(S.peakSpeed);}pushTelemetry();}
-function tape(c,x,w,h,value,left){const cy=h/2,ppu=3,step=10;c.save();c.beginPath();c.rect(x,0,w,h);c.clip();c.fillStyle='#070b12d9';c.fillRect(x,0,w,h);c.strokeStyle='#ffffff44';c.lineWidth=1;c.beginPath();c.moveTo(left?x+w-1:x+1,0);c.lineTo(left?x+w-1:x+1,h);c.stroke();c.font='700 10px Arial';c.textAlign=left?'right':'left';c.textBaseline='middle';for(let v=Math.floor(value/step)*step-60;v<=value+60;v+=step){const y=cy-(v-value)*ppu;if(y<0||y>h)continue;c.strokeStyle=left?speedColor(v):'#ffffff99';c.fillStyle=left?speedColor(v):'#d3e0f0';c.beginPath();c.moveTo(left?x+w-13:x,y);c.lineTo(left?x+w:x+13,y);c.stroke();c.fillText(String(v),left?x+w-16:x+16,y);}c.fillStyle='#07121d';c.strokeStyle=left?speedColor(value):C.cyan;c.lineWidth=2;c.fillRect(x,cy-18,w,36);c.strokeRect(x,cy-18,w,36);c.fillStyle=left?speedColor(value):C.cyan;c.font='800 15px Arial';c.textAlign='center';c.fillText(String(Math.round(value)),x+w/2,cy+1);c.fillStyle=C.dim;c.font='700 8px Arial';c.fillText(left?'KM/H':'M ALT',x+w/2,cy+27);c.restore();}
-function drawPfd(){const {w,h}=cssSize(canvas.pfd);if(w<1||h<1)return;const c=ctx.pfd,cx=w/2,cy=h/2;c.clearRect(0,0,w,h);c.save();c.translate(cx,cy);c.rotate(-rad(S.roll));const o=S.pitch*h/46;let gr=c.createLinearGradient(0,-h,0,o);gr.addColorStop(0,'#0a254d');gr.addColorStop(1,'#1d6ce0');c.fillStyle=gr;c.fillRect(-w*2,-h*2,w*4,h*2+o);gr=c.createLinearGradient(0,o,0,h);gr.addColorStop(0,'#734b2c');gr.addColorStop(1,'#362010');c.fillStyle=gr;c.fillRect(-w*2,o,w*4,h*2);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-w*2,o);c.lineTo(w*2,o);c.stroke();c.font='600 10px Arial';c.textBaseline='middle';for(let a=-20;a<=20;a+=5){if(!a)continue;const y=o-a*h/46;if(Math.abs(y)>h*.43)continue;const len=a%10===0?30:16;c.strokeStyle='#ffffffe0';c.beginPath();c.moveTo(-len,y);c.lineTo(len,y);c.stroke();if(a%10===0){c.textAlign='right';c.fillStyle='#fff';c.fillText((a>0?'+':'')+a,-len-5,y);c.textAlign='left';c.fillText((a>0?'+':'')+a,len+5,y);}}c.restore();const r=Math.min(w*.31,h*.39);c.save();c.translate(cx,cy);c.strokeStyle='#ffffffbb';c.lineWidth=1.5;c.beginPath();c.arc(0,0,r,rad(-135),rad(-45));c.stroke();for(const a of [-45,-30,-20,-10,0,10,20,30,45]){const q=rad(a-90),len=a%30===0?8:5;c.beginPath();c.moveTo(Math.cos(q)*r,Math.sin(q)*r);c.lineTo(Math.cos(q)*(r+len),Math.sin(q)*(r+len));c.stroke();}c.rotate(-rad(S.roll));c.fillStyle=C.cyan;c.beginPath();c.moveTo(0,-r+2);c.lineTo(-6,-r+11);c.lineTo(6,-r+11);c.fill();c.restore();c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=3;c.beginPath();c.moveTo(cx-46,cy);c.lineTo(cx-16,cy);c.lineTo(cx-16,cy+7);c.moveTo(cx+46,cy);c.lineTo(cx+16,cy);c.lineTo(cx+16,cy+7);c.stroke();c.beginPath();c.arc(cx,cy,3.5,0,2*Math.PI);c.fill();c.fillStyle='#070b12c2';c.fillRect(cx-80,h-26,160,20);c.fillStyle=C.cyan;c.textAlign='center';c.font='700 10px Arial';c.fillText(`PITCH ${S.pitch>=0?'+':''}${S.pitch.toFixed(1)}° ROLL ${S.roll.toFixed(1)}°`,cx,h-13);tape(c,0,60,h,S.speed,true);tape(c,w-60,60,h,S.alt,false);}
-function drawHsi(){const {w,h}=cssSize(canvas.hsi);if(w<1||h<1)return;const c=ctx.hsi,cx=w/2,cy=h/2+6,r=Math.max(19,Math.min(w*.43,h*.39));c.clearRect(0,0,w,h);c.fillStyle='#07111d';c.fillRect(0,0,w,h);c.fillStyle='#061524';c.strokeStyle=C.cyan;c.lineWidth=1.3;c.fillRect(cx-30,4,60,21);c.strokeRect(cx-30,4,60,21);c.fillStyle=C.cyan;c.font='800 13px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(String(Math.round(S.heading)%360).padStart(3,'0')+'°',cx,15);c.save();c.translate(cx,cy);c.rotate(-rad(S.heading));c.strokeStyle='#00e5ff77';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();for(let d=0;d<360;d+=10){const a=rad(d-90),major=d%30===0,len=major?9:4;c.strokeStyle=major?'#fff':'#ffffff88';c.beginPath();c.moveTo(Math.cos(a)*(r-len),Math.sin(a)*(r-len));c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.stroke();if(major){c.save();c.translate(Math.cos(a)*(r-19),Math.sin(a)*(r-19));c.rotate(rad(d));c.fillStyle=d===0?C.red:C.cyan;c.font='700 10px Arial';c.textAlign='center';c.fillText(({0:'N',90:'E',180:'S',270:'W'})[d]||d/10,0,0);c.restore();}}c.restore();c.strokeStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-8);c.lineTo(cx,cy+12);c.moveTo(cx-9,cy+4);c.lineTo(cx+9,cy+4);c.stroke();c.fillStyle=C.red;c.beginPath();c.moveTo(cx,cy-r-6);c.lineTo(cx-6,cy-r+5);c.lineTo(cx+6,cy-r+5);c.fill();c.textAlign='center';c.fillStyle=C.dim;c.font='700 8px Arial';c.fillText('BEARING',cx,h-7);}
-function tileSurface(c,center,z,cx,cy,w,h,alpha=1){if(!reportTilesEnabled)return;const n=2**z,bx=Math.floor(center.x),by=Math.floor(center.y),fx=(center.x-bx)*256,fy=(center.y-by)*256;const radius=Math.ceil(Math.hypot(w,h)/512)+1;c.save();c.globalAlpha=alpha;for(let dx=-radius;dx<=radius;dx++){for(let dy=-radius;dy<=radius;dy++){const t=tile(z,bx+dx,by+dy);if(t?.ready)try{c.drawImage(t.img,cx+dx*256-fx,cy+dy*256-fy,256,256);}catch(_){}}}c.restore();}
-function drawRoute(c,points,project,width=4,glow=5){if(points.length<2)return;c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.shadowBlur=glow;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(a.segment!==b.segment||b.time-a.time>30000||distance(a.lat,a.lon,b.lat,b.lon)>.2)continue;const p=project(a),q=project(b),prev=points[i-2],next=points[i+1];if(!p||!q||Math.abs(p.x-q.x)>20000)continue;
- // Each coloured segment shares the real GPS endpoints with adjacent segments.
- // Midpoint-quadratic smoothing keeps round joins while honouring GPS gaps.
- const u=prev&&prev.segment===a.segment&&a.time-prev.time<=30000?project(prev):null;
- const v=next&&next.segment===b.segment&&next.time-b.time<=30000?project(next):null;
- const tx1=u?(q.x-u.x)/6:0,ty1=u?(q.y-u.y)/6:0,tx2=v?(v.x-p.x)/6:0,ty2=v?(v.y-p.y)/6:0;
- const color=speedColor(b.speed);c.strokeStyle=color;c.shadowColor=color;c.beginPath();c.moveTo(p.x,p.y);c.bezierCurveTo(p.x+tx1,p.y+ty1,q.x-tx2,q.y-ty2,q.x,q.y);c.stroke();}c.restore();}
-function drawMap(){const {w,h}=cssSize(canvas.map);if(w<1||h<1)return;const c=ctx.map,cx=w/2,cy=h/2,center=tileXY(S.lat,S.lon,S.zoom);c.clearRect(0,0,w,h);c.fillStyle='#071321';c.fillRect(0,0,w,h);if(!S.mapEnabled){c.font='11px Arial';c.textAlign='center';c.fillStyle=C.dim;c.fillText('MAP OFF',cx,cy);return;}c.save();c.translate(cx,cy);c.rotate(-rad(S.heading));tileSurface(c,center,S.zoom,0,0,w,h,.8);
- const world=2**S.zoom*256;const proj=p=>{const q=tileXY(p.lat,p.lon,S.zoom);let dx=(q.x-center.x)*256;if(dx>world/2)dx-=world;if(dx<-world/2)dx+=world;return{x:dx,y:(q.y-center.y)*256};};
- // Skip points far outside the map to reduce per-frame stroke workload.
- const visible=S.trail.filter(p=>{const q=proj(p);return Math.abs(q.x)<Math.hypot(w,h)&&Math.abs(q.y)<Math.hypot(w,h);});drawRoute(c,visible,proj,4,4);c.restore();
- const gradient=c.createRadialGradient(cx,cy,Math.min(w,h)*.1,cx,cy,Math.max(w,h)*.7);gradient.addColorStop(0,'#070c1400');gradient.addColorStop(1,'#070c14b9');c.fillStyle=gradient;c.fillRect(0,0,w,h);c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-10);c.lineTo(cx-6,cy+8);c.lineTo(cx+6,cy+8);c.closePath();c.stroke();c.fillStyle=C.dim;c.font='8px Arial';c.fillText('© OpenStreetMap © CARTO',5,h-5);}
-function drawG(){const {w,h}=cssSize(canvas.g);if(w<1||h<1)return;const c=ctx.g,cx=w/2,cy=h/2+5,r=Math.min(w,h)*.36;c.clearRect(0,0,w,h);c.fillStyle=C.dim;c.font='700 9px Arial';c.fillText('G-METER',6,12);c.strokeStyle='#ffffff33';c.lineWidth=1;for(const s of [.5,1]){c.beginPath();c.arc(cx,cy,r*s,0,2*Math.PI);c.stroke();}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();const x=cx+clamp(S.latG,-1.2,1.2)*r,y=cy-clamp(S.longG,-1.2,1.2)*r;c.fillStyle='#00e5ff44';c.beginPath();c.arc(x,y,9,0,2*Math.PI);c.fill();c.fillStyle=C.cyan;c.beginPath();c.arc(x,y,4.5,0,2*Math.PI);c.fill();}
-// Trip snapshot uses a COPY of the data. Recording keeps running until RST / page close.
-const rc=$('reportCanvas'),rctx=rc.getContext('2d');let snapshot=null;
-function text(c,t,x,y,size=22,color='#ecf5ff',bold=false,align='left'){c.fillStyle=color;c.font=`${bold?'800':'500'} ${size}px Arial`;c.textAlign=align;c.fillText(String(t),x,y);}
-function rounded(c,x,y,w,h,r=14,fill='#0c131f'){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();c.strokeStyle='#1e2d44';c.lineWidth=2;c.stroke();}
-function fmtTime(t){return new Date(t).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
-function chart(c,points,key,x,y,w,h,title,color,maxFixed){rounded(c,x,y,w,h);text(c,title,x+20,y+34,24,C.cyan,true);const left=x+55,right=x+w-27,top=y+62,bottom=y+h-40;let vals=points.map(p=>p[key]).filter(Number.isFinite);if(!vals.length){text(c,'No telemetry samples yet',x+w/2,y+h/2,19,C.dim,false,'center');return;}let lo=Math.min(...vals),hi=Math.max(...vals);if(key==='speed'){lo=0;hi=Math.max(SPEED_LIMITS.red+20,hi);}else if(key==='g'){lo=0;hi=Math.max(2,hi);}else if(maxFixed){hi=Math.max(hi,lo+maxFixed);}if(hi-lo<.01)hi=lo+1;
- c.strokeStyle='#28384d';c.lineWidth=1;for(let i=0;i<=3;i++){const yy=top+(bottom-top)*i/3;c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();text(c,(hi-(hi-lo)*i/3).toFixed(key==='g'?1:0),x+42,yy+6,15,C.dim,false,'right');}
- const t0=points[0].t,t1=Math.max(t0+1,points.at(-1).t);const px=p=>left+(right-left)*(p.t-t0)/(t1-t0),py=p=>bottom-(p[key]-lo)*(bottom-top)/(hi-lo);
- c.lineCap='round';c.lineJoin='round';c.lineWidth=3.5;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];c.strokeStyle=key==='speed'?speedColor(b.speed):color;c.beginPath();c.moveTo(px(a),py(a));c.lineTo(px(b),py(b));c.stroke();}if(points.length===1){c.fillStyle=color;c.beginPath();c.arc(px(points[0]),py(points[0]),4,0,2*Math.PI);c.fill();}
- text(c,'0 min',left,bottom+23,15,C.dim);text(c,`${Math.round((t1-t0)/60000)} min`,right,bottom+23,15,C.dim,false,'right');}
-function fittedMap(points,w,h){if(!points.length)return{z:12,center:tileXY(S.lat,S.lon,12)};let best=null;for(let z=18;z>=2;z--){const world=2**z,base=tileXY(points[0].lat,points[0].lon,z).x;const xs=[],ys=[];for(const p of points){const t=tileXY(p.lat,p.lon,z);let x=t.x;while(x-base>world/2)x-=world;while(x-base< -world/2)x+=world;xs.push(x);ys.push(t.y);}const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);best={z,center:{x:(x0+x1)/2,y:(y0+y1)/2}};if((x1-x0)*256<=w*.85&&(y1-y0)*256<=h*.78)break;}return best;}
-function drawSnapshot(data){const c=rctx,W=rc.width;c.clearRect(0,0,W,rc.height);c.fillStyle='#070b12';c.fillRect(0,0,W,rc.height);c.fillStyle=C.cyan;c.fillRect(0,0,W,9);text(c,'AERO-DRIVE',45,67,43,C.cyan,true);text(c,'TRIP SNAPSHOT • by AFH',45,105,23,'#cbd9e7',true);text(c,fmtTime(data.saved),955,71,20,C.dim,false,'right');
- rounded(c,35,130,930,155);const d=(data.saved-data.startedAt)/1000;const metrics=[['TRIP DIST',data.trip.toFixed(1)+' km'],['DURATION',`${Math.floor(d/3600)}h ${Math.floor(d/60)%60}m`],['PEAK SPEED',Math.round(data.peakSpeed)+' km/h'],['PEAK G',data.peakG.toFixed(2)+' G']];metrics.forEach(([label,value],i)=>{const xx=54+i*230;text(c,label,xx,178,17,C.dim,true);text(c,value,xx,229,29,i===2?speedColor(data.peakSpeed):C.cyan,true);});
- rounded(c,35,309,930,615);text(c,'ROUTE • NORTH UP',55,352,25,C.cyan,true);text(c,'START → END',944,353,16,C.dim,false,'right');const x=65,y=375,w=870,h=475;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle='#0a1a29';c.fillRect(x,y,w,h);const fit=fittedMap(data.trail,w,h);tileSurface(c,fit.center,fit.z,x+w/2,y+h/2,w,h,.75);
- const world=2**fit.z*256,project=p=>{const t=tileXY(p.lat,p.lon,fit.z);let dx=(t.x-fit.center.x)*256;if(dx>world/2)dx-=world;if(dx<-world/2)dx+=world;return{x:x+w/2+dx,y:y+h/2+(t.y-fit.center.y)*256};};drawRoute(c,data.trail,project,6,2);if(data.trail.length){const a=project(data.trail[0]),b=project(data.trail.at(-1));for(const [pt,label,col]of[[a,'A',C.green],[b,'B',C.red]]){c.fillStyle=col;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.arc(pt.x,pt.y,11,0,2*Math.PI);c.fill();c.stroke();text(c,label,pt.x,pt.y-18,19,'#fff',true,'center');}}else{text(c,'No recorded GPS route yet',x+w/2,y+h/2,23,C.dim,false,'center');}c.restore();text(c,'GREEN 0–69 km/h',65,894,16,C.green,true);text(c,'AMBER 70–119 km/h',351,894,16,C.amber,true);text(c,'RED 120+ km/h',705,894,16,C.red,true);
- chart(c,data.telemetry,'speed',35,947,930,270,'SPEED • km/h',C.green);
- chart(c,data.telemetry,'alt',35,1235,930,270,'ELEVATION • metres',C.cyan,5);
- chart(c,data.telemetry,'g',35,1523,930,270,'G-FORCE',C.amber);
- text(c,'© OpenStreetMap contributors  •  © CARTO     |     Snapshot preserves recorded GPS segments',500,1823,15,C.dim,false,'center');}
-function copySnapshot(){return{saved:Date.now(),startedAt:S.startedAt,trip:S.trip,peakSpeed:S.peakSpeed,peakG:S.peakG,trail:S.trail.map(p=>({...p})),telemetry:S.telemetry.map(p=>({...p}))};}
-function saveTrip(){snapshot=copySnapshot();drawSnapshot(snapshot);$('report').classList.remove('hidden');}
-$('save').addEventListener('click',saveTrip);$('closeReport').addEventListener('click',()=>$('report').classList.add('hidden'));
-function blobOf(canvas){return new Promise((ok,no)=>{try{canvas.toBlob(b=>b?ok(b):no(new Error('Image export unavailable')),'image/png');}catch(e){no(e);}});}
-async function shareTrip(){if(!snapshot)return;const btn=$('share');btn.disabled=true;btn.textContent='PREPARING…';try{drawSnapshot(snapshot);let blob;try{blob=await blobOf(rc);}catch(err){ // CORS fallback: disable tile backgrounds and export the same route/graphs.
- reportTilesEnabled=false;try{drawSnapshot(snapshot);blob=await blobOf(rc);}finally{reportTilesEnabled=true;}}
- const name=`AERO-DRIVE-${new Date(snapshot.saved).toISOString().slice(0,10)}.png`;
- const file=new File([blob],name,{type:'image/png'});
- if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'AERO-DRIVE TRIP SNAPSHOT'});return;}catch(e){if(e.name==='AbortError')return;}}
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- }catch(err){alert('Could not export the snapshot: '+err.message);}finally{btn.disabled=false;btn.textContent='SHARE';}}
-$('share').addEventListener('click',shareTrip);
-let last=performance.now();function frame(now){const dt=clamp((now-last)/1000,0,.1);last=now;update(dt);drawPfd();drawHsi();drawG();if(!layoutChanging&&(mapDirty||now-lastMapDraw>250)){drawMap();mapDirty=false;lastMapDraw=now;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
-resize();
-})();
-</script>
-</body>
+function onMotion(e){if(S.demo)return;const a=e.acceleration;if(!a)return;const x=Number.isFinite(a.x)?a.x/9.81:0,z=Number.isFinite(a.z)?a.z/9.81:0;S.latG=.8*S.latG+.2*x;S.longG=.8*S.longG+.2*z;S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2);}  
+async function ensureWake(){if(!S.wakeWanted||document.hidden||!navigator.wakeLock)return;try{S.wakeLock=await navigator.wakeLock.request('screen');S.wakeLock.addEventListener('release',()=>{S.wakeLock=null;}, {once:true});}catch(err){$('awake').title='Wake Lock unavailable in this browser';}}  
+async function toggleWake(){S.wakeWanted=!S.wakeWanted;if(S.wakeWanted)await ensureWake();else{try{await S.wakeLock?.release();}catch(_){}S.wakeLock=null;}$('awake').textContent=S.wakeWanted?'AWAKE: ON':'AWAKE: OFF';$('awake').classList.toggle('active',S.wakeWanted);}  
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureWake();});  
+async function start(demo){$('overlay').classList.add('hidden');resize();if(demo){setDemo(true);return;}if(S.sensors)return;S.sensors=true;  
+ // On iOS, the permission request is initiated directly within the click handler.  
+ const sensors=[['DeviceOrientationEvent','deviceorientation',onOrientation],['DeviceMotionEvent','devicemotion',onMotion]];  
+ const pending=sensors.map(async([name,event,fn])=>{const T=window[name];if(!T)return;try{const res=typeof T.requestPermission==='function'?await T.requestPermission():'granted';if(res==='granted')window.addEventListener(event,fn);}catch(_){}});  
+ await Promise.all(pending);  
+ if(navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPosition,()=>{if(!S.demo)setGps('GPS: NO SIGNAL','error');},{enableHighAccuracy:true,maximumAge:500,timeout:12000});}else setGps('GPS: UNSUPPORTED','error');  
+}  
+function setDemo(on){if(S.demo===on)return;S.demo=on;newSegment();S.lastAlt=null;S.lastAltTime=0;S.vsi=0;  
+ if(on){S.lat=3.1073;S.lon=101.6067;S.mapLat=S.lat;S.mapLon=S.lon;S.hasGps=false;S.hasGpsCourse=false;S.headingSource='SIM TRACK';S.targetHeading=68;S.heading=68;S.speed=S.targetSpeed=56;S.targetAlt=S.alt=45;demoTime=0;setGps('SIM: ACTIVE','wait');$('gpsAcc').textContent='--';}else{S.hasGpsCourse=false;S.headingSource='HELD';S.targetSpeed=0;S.mapLat=S.lat;S.mapLon=S.lon;setGps('GPS: ACQUIRING','wait');}  
+ $('simToggle').textContent=on?'SIM: ON':'SIM: OFF';$('simToggle').classList.toggle('demo',on);mapDirty=true;}  
+function resetTrip(){S.trip=0;S.peakSpeed=0;S.peakG=1;S.trail=[];S.telemetry=[];S.startedAt=Date.now();S.lastTrailTime=0;S.lastTelemetryTime=0;S.segment=0;S.lastCoords=null;$('tripDist').textContent='0.0';$('peakSpeed').textContent='0';$('peakG').textContent='1.00';mapDirty=true;}  
+$('start').addEventListener('click',()=>start(false));$('startDemo').addEventListener('click',()=>start(true));$('zero').addEventListener('click',zero);  
+$('simToggle').addEventListener('click',()=>setDemo(!S.demo));$('reset').addEventListener('click',resetTrip);$('awake').addEventListener('click',toggleWake);  
+$('mapToggle').addEventListener('click',()=>{S.mapEnabled=!S.mapEnabled;$('mapToggle').textContent=S.mapEnabled?'MAP: ON':'MAP: OFF';$('mapToggle').classList.toggle('active',S.mapEnabled);$('zoom').classList.toggle('hidden',!S.mapEnabled);mapDirty=true;});  
+function zoom(d){S.zoom=clamp(S.zoom+d,11,18);$('zoomLabel').textContent='Z'+S.zoom;mapDirty=true;}$('plus').addEventListener('click',()=>zoom(1));$('minus').addEventListener('click',()=>zoom(-1));  
+function update(dt){if(S.demo){demoTime+=dt;S.targetSpeed=95+46*Math.sin(demoTime*.16);S.targetAlt=45+14*Math.sin(demoTime*.11);S.vsi=1.54*Math.cos(demoTime*.11);S.targetHeading=wrap(68+32*Math.sin(demoTime*.13));S.headingSource='SIM TRACK';const km=S.speed/3600*dt,hd=rad(S.heading);S.lat+=km/111.32*Math.cos(hd);S.lon+=km/(111.32*Math.max(.05,Math.cos(rad(S.lat))))*Math.sin(hd);S.trip+=km;$('tripDist').textContent=S.trip.toFixed(1);record(S.lat,S.lon,S.speed);const r=8.5*Math.sin(demoTime*.55),p=3.2*Math.cos(demoTime*.35);S.roll+=(r-S.roll)*Math.min(1,dt*8);S.pitch+=(p-S.pitch)*Math.min(1,dt*8);S.latG=-r/22;S.longG=.18*Math.cos(demoTime*.4);S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2);}  
+ else{const a=currentAttitude();S.attitude=a;const dp=clamp(a.pitch-S.zeroAttitude.pitch,-30,30),dr=clamp(((a.roll-S.zeroAttitude.roll+540)%360)-180,-45,45);S.pitch+=(dp-S.pitch)*Math.min(1,dt*10);S.roll+=(dr-S.roll)*Math.min(1,dt*10);if(S.hasGps&&Date.now()-S.lastFix>10000){S.targetSpeed=0;S.hasGpsCourse=false;setGps('GPS: STALE','wait');}}  
+ S.speed+=(S.targetSpeed-S.speed)*Math.min(1,dt*9);S.alt+=(S.targetAlt-S.alt)*Math.min(1,dt*9);
+ if(!S.demo&&!S.hasGpsCourse&&S.compassHeading!==null){
+   // Compass is only a fallback until a trustworthy ground track is available.
+   // During low-speed stops, retain the last track so it won't jump when mounted sideways.
+   if(!S.hasGps||S.targetSpeed>=8||S.headingSource!=='GPS TRACK'){
+     S.targetHeading=S.compassHeading;S.headingSource='COMPASS';
+   }
+ }
+ const oldHeading=S.heading;
+ S.heading=wrap(S.heading+deltaAngle(S.targetHeading,S.heading)*ease(dt,S.demo?.25:.45));
+ if(Math.abs(deltaAngle(S.heading,oldHeading))>.015)mapDirty=true;
+ // Separate the camera from raw GPS samples to avoid frame-to-frame jumps.
+ if(!Number.isFinite(S.mapLat)||!Number.isFinite(S.mapLon)||distance(S.mapLat,S.mapLon,S.lat,S.lon)>2){
+   S.mapLat=S.lat;S.mapLon=S.lon;mapDirty=true;
+ }else{
+   const a=ease(dt,S.demo?.22:.85);
+   const dLat=S.lat-S.mapLat,dLon=deltaLon(S.lon,S.mapLon);
+   if(Math.abs(dLat)>1e-8||Math.abs(dLon)>1e-8){
+     S.mapLat+=dLat*a;S.mapLon=((S.mapLon+dLon*a+540)%360)-180;mapDirty=true;
+   }
+ }
+ if(S.demo){S.peakSpeed=Math.max(S.peakSpeed,S.speed);$('peakSpeed').textContent=Math.round(S.peakSpeed);}pushTelemetry();}  
+function tape(c,x,w,h,value,left){const cy=h/2,ppu=3,step=10;c.save();c.beginPath();c.rect(x,0,w,h);c.clip();c.fillStyle='#070b12d9';c.fillRect(x,0,w,h);c.strokeStyle='#ffffff44';c.lineWidth=1;c.beginPath();c.moveTo(left?x+w-1:x+1,0);c.lineTo(left?x+w-1:x+1,h);c.stroke();c.font='700 10px Arial';c.textAlign=left?'right':'left';c.textBaseline='middle';for(let v=Math.floor(value/step)*step-60;v<=value+60;v+=step){const y=cy-(v-value)*ppu;if(y<0||y>h)continue;c.strokeStyle=left?speedColor(v):'#ffffff99';c.fillStyle=left?speedColor(v):'#d3e0f0';c.beginPath();c.moveTo(left?x+w-13:x,y);c.lineTo(left?x+w:x+13,y);c.stroke();c.fillText(String(v),left?x+w-16:x+16,y);}c.fillStyle='#07121d';c.strokeStyle=left?speedColor(value):C.cyan;c.lineWidth=2;c.fillRect(x,cy-18,w,36);c.strokeRect(x,cy-18,w,36);c.fillStyle=left?speedColor(value):C.cyan;c.font='800 15px Arial';c.textAlign='center';c.fillText(String(Math.round(value)),x+w/2,cy+1);c.fillStyle=C.dim;c.font='700 8px Arial';c.fillText(left?'KM/H':'M ALT',x+w/2,cy+27);c.restore();}  
+function drawPfd(){const {w,h}=cssSize(canvas.pfd);if(w<1||h<1)return;const c=ctx.pfd,cx=w/2,cy=h/2;c.clearRect(0,0,w,h);c.save();c.translate(cx,cy);c.rotate(-rad(S.roll));const o=S.pitch*h/46;let gr=c.createLinearGradient(0,-h,0,o);gr.addColorStop(0,'#0a254d');gr.addColorStop(1,'#1d6ce0');c.fillStyle=gr;c.fillRect(-w*2,-h*2,w*4,h*2+o);gr=c.createLinearGradient(0,o,0,h);gr.addColorStop(0,'#734b2c');gr.addColorStop(1,'#362010');c.fillStyle=gr;c.fillRect(-w*2,o,w*4,h*2);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-w*2,o);c.lineTo(w*2,o);c.stroke();c.font='600 10px Arial';c.textBaseline='middle';for(let a=-20;a<=20;a+=5){if(!a)continue;const y=o-a*h/46;if(Math.abs(y)>h*.43)continue;const len=a%10===0?30:16;c.strokeStyle='#ffffffe0';c.beginPath();c.moveTo(-len,y);c.lineTo(len,y);c.stroke();if(a%10===0){c.textAlign='right';c.fillStyle='#fff';c.fillText((a>0?'+':'')+a,-len-5,y);c.textAlign='left';c.fillText((a>0?'+':'')+a,len+5,y);}}c.restore();const r=Math.min(w*.31,h*.39);c.save();c.translate(cx,cy);c.strokeStyle='#ffffffbb';c.lineWidth=1.5;c.beginPath();c.arc(0,0,r,rad(-135),rad(-45));c.stroke();for(const a of [-45,-30,-20,-10,0,10,20,30,45]){const q=rad(a-90),len=a%30===0?8:5;c.beginPath();c.moveTo(Math.cos(q)*r,Math.sin(q)*r);c.lineTo(Math.cos(q)*(r+len),Math.sin(q)*(r+len));c.stroke();}c.rotate(-rad(S.roll));c.fillStyle=C.cyan;c.beginPath();c.moveTo(0,-r+2);c.lineTo(-6,-r+11);c.lineTo(6,-r+11);c.fill();c.restore();c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=3;c.beginPath();c.moveTo(cx-46,cy);c.lineTo(cx-16,cy);c.lineTo(cx-16,cy+7);c.moveTo(cx+46,cy);c.lineTo(cx+16,cy);c.lineTo(cx+16,cy+7);c.stroke();c.beginPath();c.arc(cx,cy,3.5,0,2*Math.PI);c.fill();c.fillStyle='#070b12c2';c.fillRect(cx-80,h-26,160,20);c.fillStyle=C.cyan;c.textAlign='center';c.font='700 10px Arial';c.fillText(`PITCH ${S.pitch>=0?'+':''}${S.pitch.toFixed(1)}° ROLL ${S.roll.toFixed(1)}°`,cx,h-13);tape(c,0,60,h,S.speed,true);tape(c,w-60,60,h,S.alt,false);}  
+function drawHsi(){const {w,h}=cssSize(canvas.hsi);if(w<1||h<1)return;const c=ctx.hsi,cx=w/2,cy=h/2+4,r=Math.max(19,Math.min(w*.43,h*.37));c.clearRect(0,0,w,h);c.fillStyle='#07111d';c.fillRect(0,0,w,h);c.fillStyle='#061524';c.strokeStyle=C.cyan;c.lineWidth=1.3;c.fillRect(cx-30,4,60,21);c.strokeRect(cx-30,4,60,21);c.fillStyle=C.cyan;c.font='800 13px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(String(Math.round(S.heading)%360).padStart(3,'0')+'°',cx,15);c.save();c.translate(cx,cy);c.rotate(-rad(S.heading));c.strokeStyle='#00e5ff77';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();for(let d=0;d<360;d+=10){const a=rad(d-90),major=d%30===0,len=major?9:4;c.strokeStyle=major?'#fff':'#ffffff88';c.beginPath();c.moveTo(Math.cos(a)*(r-len),Math.sin(a)*(r-len));c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.stroke();if(major){c.save();c.translate(Math.cos(a)*(r-19),Math.sin(a)*(r-19));c.rotate(rad(d));c.fillStyle=d===0?C.red:C.cyan;c.font='700 10px Arial';c.textAlign='center';c.fillText(({0:'N',90:'E',180:'S',270:'W'})[d]||d/10,0,0);c.restore();}}c.restore();c.strokeStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-8);c.lineTo(cx,cy+12);c.moveTo(cx-9,cy+4);c.lineTo(cx+9,cy+4);c.stroke();c.fillStyle=C.red;c.beginPath();c.moveTo(cx,cy-r-6);c.lineTo(cx-6,cy-r+5);c.lineTo(cx+6,cy-r+5);c.fill();c.textAlign='center';c.fillStyle=C.dim;c.font='700 8px Arial';c.fillText(S.headingSource,cx,h-7);}  
+function tileSurface(c,center,z,cx,cy,w,h,alpha=1){if(!reportTilesEnabled)return;const n=2**z,bx=Math.floor(center.x),by=Math.floor(center.y),fx=(center.x-bx)*256,fy=(center.y-by)*256;const extent=Math.hypot(w,h)/2+256;const x0=Math.floor((-extent+fx)/256),x1=Math.ceil((extent+fx)/256),y0=Math.floor((-extent+fy)/256),y1=Math.ceil((extent+fy)/256);c.save();c.globalAlpha=alpha;for(let dx=x0;dx<=x1;dx++){for(let dy=y0;dy<=y1;dy++){const t=tile(z,bx+dx,by+dy);if(t?.ready)try{c.drawImage(t.img,cx+dx*256-fx,cy+dy*256-fy,256,256);}catch(_){}}}c.restore();}  
+function drawRoute(c,points,project,width=4,glow=5){if(points.length<2)return;c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.shadowBlur=glow;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(a.segment!==b.segment||b.time-a.time>30000||distance(a.lat,a.lon,b.lat,b.lon)>.2)continue;const p=project(a),q=project(b),prev=points[i-2],next=points[i+1];if(!p||!q||Math.abs(p.x-q.x)>20000)continue;  
+ // Each coloured segment shares the real GPS endpoints with adjacent segments.  
+ // Midpoint-quadratic smoothing keeps round joins while honouring GPS gaps.  
+ const u=prev&&prev.segment===a.segment&&a.time-prev.time<=30000?project(prev):null;  
+ const v=next&&next.segment===b.segment&&next.time-b.time<=30000?project(next):null;  
+ const tx1=u?(q.x-u.x)/6:0,ty1=u?(q.y-u.y)/6:0,tx2=v?(v.x-p.x)/6:0,ty2=v?(v.y-p.y)/6:0;  
+ const color=speedColor(b.speed);c.strokeStyle=color;c.shadowColor=color;c.beginPath();c.moveTo(p.x,p.y);c.bezierCurveTo(p.x+tx1,p.y+ty1,q.x-tx2,q.y-ty2,q.x,q.y);c.stroke();}c.restore();}  
+function drawMap(){const {w,h}=cssSize(canvas.map);if(w<1||h<1)return;const c=ctx.map,cx=w/2,cy=h/2,center=tileXY(S.mapLat,S.mapLon,S.zoom);c.clearRect(0,0,w,h);c.fillStyle='#071321';c.fillRect(0,0,w,h);if(!S.mapEnabled){c.font='11px Arial';c.textAlign='center';c.fillStyle=C.dim;c.fillText('MAP OFF',cx,cy);return;}c.save();c.translate(cx,cy);c.rotate(-rad(S.heading));tileSurface(c,center,S.zoom,0,0,w,h,.8);  
+ const world=2**S.zoom*256;const proj=p=>{const q=tileXY(p.lat,p.lon,S.zoom);let dx=(q.x-center.x)*256;if(dx>world/2)dx-=world;if(dx<-world/2)dx+=world;return{x:dx,y:(q.y-center.y)*256};};  
+ // Skip points far outside the map to reduce per-frame stroke workload.  
+ const visible=S.trail.filter(p=>{const q=proj(p);return Math.abs(q.x)<Math.hypot(w,h)&&Math.abs(q.y)<Math.hypot(w,h);});drawRoute(c,visible,proj,4,4);c.restore();  
+ const gradient=c.createRadialGradient(cx,cy,Math.min(w,h)*.1,cx,cy,Math.max(w,h)*.7);gradient.addColorStop(0,'#070c1400');gradient.addColorStop(1,'#070c14b9');c.fillStyle=gradient;c.fillRect(0,0,w,h);c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-10);c.lineTo(cx-6,cy+8);c.lineTo(cx+6,cy+8);c.closePath();c.stroke();c.fillStyle=C.dim;c.font='8px Arial';c.fillText('© OpenStreetMap © CARTO',5,h-5);}  
+function drawG(){const {w,h}=cssSize(canvas.g);if(w<1||h<1)return;const c=ctx.g,cx=w/2,cy=h/2+5,r=Math.min(w,h)*.36;c.clearRect(0,0,w,h);c.fillStyle=C.dim;c.font='700 9px Arial';c.fillText('G-METER',6,12);c.strokeStyle='#ffffff33';c.lineWidth=1;for(const s of [.5,1]){c.beginPath();c.arc(cx,cy,r*s,0,2*Math.PI);c.stroke();}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();const x=cx+clamp(S.latG,-1.2,1.2)*r,y=cy-clamp(S.longG,-1.2,1.2)*r;c.fillStyle='#00e5ff44';c.beginPath();c.arc(x,y,9,0,2*Math.PI);c.fill();c.fillStyle=C.cyan;c.beginPath();c.arc(x,y,4.5,0,2*Math.PI);c.fill();}  
+// Trip snapshot uses a COPY of the data. Recording keeps running until RST / page close.  
+const rc=$('reportCanvas'),rctx=rc.getContext('2d');let snapshot=null;  
+function text(c,t,x,y,size=22,color='#ecf5ff',bold=false,align='left'){c.fillStyle=color;c.font=`${bold?'800':'500'} ${size}px Arial`;c.textAlign=align;c.fillText(String(t),x,y);}  
+function rounded(c,x,y,w,h,r=14,fill='#0c131f'){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();c.strokeStyle='#1e2d44';c.lineWidth=2;c.stroke();}  
+function fmtTime(t){return new Date(t).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}  
+function chart(c,points,key,x,y,w,h,title,color,maxFixed){rounded(c,x,y,w,h);text(c,title,x+20,y+34,24,C.cyan,true);const left=x+55,right=x+w-27,top=y+62,bottom=y+h-40;let vals=points.map(p=>p[key]).filter(Number.isFinite);if(!vals.length){text(c,'No telemetry samples yet',x+w/2,y+h/2,19,C.dim,false,'center');return;}let lo=Math.min(...vals),hi=Math.max(...vals);if(key==='speed'){lo=0;hi=Math.max(SPEED_LIMITS.red+20,hi);}else if(key==='g'){lo=0;hi=Math.max(2,hi);}else if(maxFixed){hi=Math.max(hi,lo+maxFixed);}if(hi-lo<.01)hi=lo+1;  
+ c.strokeStyle='#28384d';c.lineWidth=1;for(let i=0;i<=3;i++){const yy=top+(bottom-top)*i/3;c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();text(c,(hi-(hi-lo)*i/3).toFixed(key==='g'?1:0),x+42,yy+6,15,C.dim,false,'right');}  
+ const t0=points[0].t,t1=Math.max(t0+1,points.at(-1).t);const px=p=>left+(right-left)*(p.t-t0)/(t1-t0),py=p=>bottom-(p[key]-lo)*(bottom-top)/(hi-lo);  
+ c.lineCap='round';c.lineJoin='round';c.lineWidth=3.5;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];c.strokeStyle=key==='speed'?speedColor(b.speed):color;c.beginPath();c.moveTo(px(a),py(a));c.lineTo(px(b),py(b));c.stroke();}if(points.length===1){c.fillStyle=color;c.beginPath();c.arc(px(points[0]),py(points[0]),4,0,2*Math.PI);c.fill();}  
+ text(c,'0 min',left,bottom+23,15,C.dim);text(c,`${Math.round((t1-t0)/60000)} min`,right,bottom+23,15,C.dim,false,'right');}  
+function fittedMap(points,w,h){if(!points.length)return{z:12,center:tileXY(S.lat,S.lon,12)};let best=null;for(let z=18;z>=2;z--){const world=2**z,base=tileXY(points[0].lat,points[0].lon,z).x;const xs=[],ys=[];for(const p of points){const t=tileXY(p.lat,p.lon,z);let x=t.x;while(x-base>world/2)x-=world;while(x-base< -world/2)x+=world;xs.push(x);ys.push(t.y);}const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);best={z,center:{x:(x0+x1)/2,y:(y0+y1)/2}};if((x1-x0)*256<=w*.85&&(y1-y0)*256<=h*.78)break;}return best;}  
+function drawSnapshot(data){const c=rctx,W=rc.width;c.clearRect(0,0,W,rc.height);c.fillStyle='#070b12';c.fillRect(0,0,W,rc.height);c.fillStyle=C.cyan;c.fillRect(0,0,W,9);text(c,'AERO-DRIVE',45,67,43,C.cyan,true);text(c,'TRIP SNAPSHOT • by AFH',45,105,23,'#cbd9e7',true);text(c,fmtTime(data.saved),955,71,20,C.dim,false,'right');  
+ rounded(c,35,130,930,155);const d=(data.saved-data.startedAt)/1000;const metrics=[['TRIP DIST',data.trip.toFixed(1)+' km'],['DURATION',`${Math.floor(d/3600)}h ${Math.floor(d/60)%60}m`],['PEAK SPEED',Math.round(data.peakSpeed)+' km/h'],['PEAK G',data.peakG.toFixed(2)+' G']];metrics.forEach(([label,value],i)=>{const xx=54+i*230;text(c,label,xx,178,17,C.dim,true);text(c,value,xx,229,29,i===2?speedColor(data.peakSpeed):C.cyan,true);});  
+ rounded(c,35,309,930,615);text(c,'ROUTE • NORTH UP',55,352,25,C.cyan,true);text(c,'START → END',944,353,16,C.dim,false,'right');const x=65,y=375,w=870,h=475;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle='#0a1a29';c.fillRect(x,y,w,h);const fit=fittedMap(data.trail,w,h);tileSurface(c,fit.center,fit.z,x+w/2,y+h/2,w,h,.75);  
+ const world=2**fit.z*256,project=p=>{const t=tileXY(p.lat,p.lon,fit.z);let dx=(t.x-fit.center.x)*256;if(dx>world/2)dx-=world;if(dx<-world/2)dx+=world;return{x:x+w/2+dx,y:y+h/2+(t.y-fit.center.y)*256};};drawRoute(c,data.trail,project,6,2);if(data.trail.length){const a=project(data.trail[0]),b=project(data.trail.at(-1));for(const [pt,label,col]of[[a,'A',C.green],[b,'B',C.red]]){c.fillStyle=col;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.arc(pt.x,pt.y,11,0,2*Math.PI);c.fill();c.stroke();text(c,label,pt.x,pt.y-18,19,'#fff',true,'center');}}else{text(c,'No recorded GPS route yet',x+w/2,y+h/2,23,C.dim,false,'center');}c.restore();text(c,'GREEN 0–69 km/h',65,894,16,C.green,true);text(c,'AMBER 70–119 km/h',351,894,16,C.amber,true);text(c,'RED 120+ km/h',705,894,16,C.red,true);  
+ chart(c,data.telemetry,'speed',35,947,930,270,'SPEED • km/h',C.green);  
+ chart(c,data.telemetry,'alt',35,1235,930,270,'ELEVATION • metres',C.cyan,5);  
+ chart(c,data.telemetry,'g',35,1523,930,270,'G-FORCE',C.amber);  
+ text(c,'© OpenStreetMap contributors  •  © CARTO     |     Snapshot preserves recorded GPS segments',500,1823,15,C.dim,false,'center');}  
+function copySnapshot(){return{saved:Date.now(),startedAt:S.startedAt,trip:S.trip,peakSpeed:S.peakSpeed,peakG:S.peakG,trail:S.trail.map(p=>({...p})),telemetry:S.telemetry.map(p=>({...p}))};}  
+function saveTrip(){snapshot=copySnapshot();drawSnapshot(snapshot);$('report').classList.remove('hidden');}  
+$('save').addEventListener('click',saveTrip);$('closeReport').addEventListener('click',()=>$('report').classList.add('hidden'));  
+function blobOf(canvas){return new Promise((ok,no)=>{try{canvas.toBlob(b=>b?ok(b):no(new Error('Image export unavailable')),'image/png');}catch(e){no(e);}});}  
+async function shareTrip(){if(!snapshot)return;const btn=$('share');btn.disabled=true;btn.textContent='PREPARING…';try{drawSnapshot(snapshot);let blob;try{blob=await blobOf(rc);}catch(err){ // CORS fallback: disable tile backgrounds and export the same route/graphs.  
+ reportTilesEnabled=false;try{drawSnapshot(snapshot);blob=await blobOf(rc);}finally{reportTilesEnabled=true;}}  
+ const name=`AERO-DRIVE-${new Date(snapshot.saved).toISOString().slice(0,10)}.png`;  
+ const file=new File([blob],name,{type:'image/png'});  
+ if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'AERO-DRIVE TRIP SNAPSHOT'});return;}catch(e){if(e.name==='AbortError')return;}}  
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);  
+ }catch(err){alert('Could not export the snapshot: '+err.message);}finally{btn.disabled=false;btn.textContent='SHARE';}}  
+$('share').addEventListener('click',shareTrip);  
+let last=performance.now();function frame(now){const dt=clamp((now-last)/1000,0,.1);last=now;
+ update(dt);drawPfd();drawHsi();drawG();
+ // Cap expensive tile rendering near 30 fps; data, attitude and HSI keep running.
+ if(!layoutChanging&&mapDirty&&now-lastMapDraw>=33){mapDirty=false;drawMap();lastMapDraw=now;}
+ requestAnimationFrame(frame);
+}requestAnimationFrame(frame);  
+resize();  
+})();  
+</script>  
+</body>  
 </html>
