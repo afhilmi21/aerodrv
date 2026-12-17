@@ -1,1053 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
-<meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b12">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>AERO-DRIVE PFD</title>
+<title>AERO-DRIVE PFD • by AFH</title>
 <style>
- :root {
- --bg-dark: #070b12;
- --panel-bg: #0c131f;
- --border-color: #1e2d44;
- --cyan: #00e5ff;
- --green: #00e676;
- --amber: #ffab00;
- --red: #ff3d00;
- --magenta: #e040fb;
- --text-main: #f0f4f8;
- --text-dim: #7a8fa6;
- }
-
- * {
- box-sizing: border-box;
- margin: 0;
- padding: 0;
- user-select: none;
- -webkit-user-select: none;
- font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
- }
-
- html, body {
- width: 100%;
- height: 100%;
- background-color: var(--bg-dark);
- color: var(--text-main);
- overflow: hidden;
- touch-action: manipulation;
- }
-
- .app-container {
- width: 100%;
- max-width: 430px; /* iPhone 15 Pro portrait width */
- height: 100dvh;
- margin: 0 auto;
- display: flex;
- flex-direction: column;
- padding: env(safe-area-inset-top, 12px) 10px env(safe-area-inset-bottom, 12px) 10px;
- gap: 8px;
- background: linear-gradient(180deg, #090f18 0%, #05080d 100%);
- }
-
- /* Top Status Bar */
- .top-bar {
- display: flex;
- justify-content: space-between;
- align-items: center;
- background: var(--panel-bg);
- border: 1px solid var(--border-color);
- border-radius: 6px;
- padding: 6px 10px;
- font-size: 11px;
- font-weight: 700;
- letter-spacing: 0.5px;
- flex-shrink: 0;
- }
-
- .brand { color: var(--cyan); }
- .gps-status { color: var(--green); }
- .gps-status.searching { color: var(--amber); }
- .gps-status.error { color: var(--red); }
- .mode-pill {
- background: rgba(0, 229, 255, 0.12);
- border: 1px solid rgba(0, 229, 255, 0.4);
- color: var(--cyan);
- padding: 2px 6px;
- border-radius: 4px;
- font-size: 10px;
- }
-
- /* PFD Section */
- .pfd-card {
- position: relative;
- flex: 1.32;
- min-height: 260px;
- background: var(--panel-bg);
- border: 1px solid var(--border-color);
- border-radius: 10px;
- overflow: hidden;
- display: flex;
- flex-direction: column;
- }
-
- #pfdCanvas {
- width: 100%;
- height: 100%;
- display: block;
- }
-
- /* HSI Compass + Map Section */
- .hsi-card {
- position: relative;
- flex: 1.02;
- min-height: 195px;
- background: #070c14;
- border: 1px solid var(--border-color);
- border-radius: 10px;
- overflow: hidden;
- }
-
- #mapCanvas {
- position: absolute;
- inset: 0;
- width: 100%;
- height: 100%;
- display: block;
- z-index: 1;
- }
-
- #hsiCanvas {
- position: absolute;
- inset: 0;
- width: 100%;
- height: 100%;
- display: block;
- z-index: 2;
- pointer-events: none;
- }
-
- /* HSI Map Zoom Controls */
- .hsi-zoom-controls {
- position: absolute;
- left: 8px;
- bottom: 8px;
- z-index: 3;
- display: flex;
- flex-direction: column;
- gap: 4px;
- transition: opacity 0.2s ease;
- }
-
- .hsi-zoom-controls.hidden {
- opacity: 0;
- pointer-events: none;
- }
-
- .zoom-btn {
- width: 30px;
- height: 28px;
- background: rgba(7, 11, 18, 0.85);
- border: 1px solid rgba(0, 229, 255, 0.55);
- color: var(--cyan);
- border-radius: 6px;
- font-size: 16px;
- font-weight: 800;
- line-height: 1;
- display: flex;
- align-items: center;
- justify-content: center;
- padding: 0;
- }
-
- .zoom-btn:active {
- background: rgba(0, 229, 255, 0.25);
- transform: scale(0.95);
- }
-
- .zoom-readout {
- font-size: 9px;
- font-weight: 700;
- color: var(--text-dim);
- text-align: center;
- background: rgba(7, 11, 18, 0.78);
- border-radius: 4px;
- padding: 1px 0;
- letter-spacing: 0.3px;
- }
-
- /* Bottom Telemetry & G-Force Grid */
- .bottom-grid {
- display: grid;
- grid-template-columns: 112px 1fr;
- gap: 8px;
- height: 120px;
- flex-shrink: 0;
- }
-
- .gforce-card {
- background: var(--panel-bg);
- border: 1px solid var(--border-color);
- border-radius: 10px;
- position: relative;
- overflow: hidden;
- }
-
- #gCanvas {
- width: 100%;
- height: 100%;
- display: block;
- }
-
- .stats-card {
- background: var(--panel-bg);
- border: 1px solid var(--border-color);
- border-radius: 10px;
- padding: 7px 9px;
- display: grid;
- grid-template-columns: 1fr 1fr;
- grid-template-rows: 1fr 1fr;
- gap: 6px;
- }
-
- .stat-box {
- display: flex;
- flex-direction: column;
- justify-content: center;
- background: rgba(255,255,255,0.02);
- border-radius: 6px;
- padding: 4px 8px;
- border-left: 2px solid var(--border-color);
- }
-
- .stat-label {
- font-size: 9px;
- color: var(--text-dim);
- text-transform: uppercase;
- letter-spacing: 0.6px;
- }
-
- .stat-val {
- font-size: 15px;
- font-weight: 700;
- font-variant-numeric: tabular-nums;
- color: var(--text-main);
- margin-top: 1px;
- }
-
- .stat-unit {
- font-size: 10px;
- color: var(--cyan);
- font-weight: 600;
- }
-
- /* Control Buttons (4 controls) */
- .controls-bar {
- display: grid;
- grid-template-columns: 1.05fr 0.9fr 0.95fr 0.65fr;
- gap: 6px;
- height: 44px;
- flex-shrink: 0;
- }
-
- button {
- background: #111c2e;
- border: 1px solid var(--cyan);
- color: var(--cyan);
- border-radius: 8px;
- font-size: 11px;
- font-weight: 700;
- letter-spacing: 0.4px;
- cursor: pointer;
- transition: all 0.15s ease;
- display: flex;
- align-items: center;
- justify-content: center;
- gap: 4px;
- padding: 0 4px;
- }
-
- button:active {
- transform: scale(0.97);
- background: rgba(0, 229, 255, 0.2);
- }
-
- button.primary {
- background: rgba(0, 229, 255, 0.15);
- }
-
- button.active-green {
- border-color: var(--green);
- color: var(--green);
- background: rgba(0, 230, 118, 0.14);
- }
-
- button.demo-active {
- border-color: var(--amber);
- color: var(--amber);
- background: rgba(255, 171, 0, 0.15);
- }
-
- button.reset-btn {
- border-color: var(--border-color);
- color: var(--text-dim);
- }
-
- /* Permission / Start Overlay */
- .overlay {
- position: fixed;
- inset: 0;
- background: rgba(5, 8, 13, 0.94);
- backdrop-filter: blur(8px);
- -webkit-backdrop-filter: blur(8px);
- z-index: 100;
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- padding: 28px;
- text-align: center;
- }
-
- .overlay.hidden {
- display: none;
- }
-
- .overlay h1 {
- color: var(--cyan);
- font-size: 22px;
- letter-spacing: 1.5px;
- margin-bottom: 10px;
- }
-
- .overlay p {
- color: var(--text-dim);
- font-size: 14px;
- line-height: 1.5;
- max-width: 320px;
- margin-bottom: 24px;
- }
-
- .overlay-btn {
- width: 100%;
- max-width: 280px;
- height: 50px;
- font-size: 14px;
- margin-bottom: 12px;
- background: rgba(0, 229, 255, 0.2);
- }
-
- .overlay-sub {
- font-size: 11px;
- color: var(--text-dim);
- margin-top: 12px;
- max-width: 290px;
- }
-
-/* Dual-layout extensions. Portrait order: PFD, controls, HSI/map, telemetry. */
-html, body { height:100dvh; }
-.app-container { min-height:0; }
-.app-container > * { min-width:0; }
-.pfd-card, .hsi-card, .gforce-card, .stats-card { min-width:0; }
-.controls-wrap { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
-.controls-bar { height:40px; }
-.aux-controls { display:grid; grid-template-columns:1fr 1fr; gap:6px; height:34px; }
-.aux-controls button { font-size:11px; }
-button:focus-visible { outline:2px solid white; outline-offset:2px; }
-button:disabled { opacity:.5; cursor:default; }
-.map-card { display:none; position:relative; background:#070c14; border:1px solid var(--border-color); border-radius:10px; overflow:hidden; min-width:0; min-height:0; }
-#landscapeMapCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.landscape-zoom-controls { position:absolute; bottom:10px; left:8px; display:flex; flex-direction:column; align-items:center; gap:4px; z-index:2; }
-.landscape-zoom-controls.hidden { display:none; }
-.landscape-zoom-controls .zoom-readout { min-width:32px; }
-.map-credit { position:absolute; bottom:5px; right:7px; font-size:9px; color:#c0c9d6; text-shadow:0 1px 3px #000; pointer-events:none; }
-.map-credit.hidden { display:none; }
-.mode-pill { white-space:nowrap; }
-/* The report image is generated at high resolution, then fitted to the available width. */
-.report-overlay { display:none; position:fixed; inset:0; z-index:150; background:rgba(4,7,12,.97); overflow:auto; padding:env(safe-area-inset-top,8px) 10px env(safe-area-inset-bottom,8px); }
-.report-overlay.open { display:block; }
-.report-panel { max-width:680px; margin:auto; }
-.report-toolbar { display:flex; align-items:center; gap:8px; position:sticky; top:0; z-index:2; padding:8px 0; background:#05080d; }
-.report-toolbar strong { color:var(--cyan); font-size:13px; margin-right:auto; }
-.report-toolbar button { min-height:36px; padding:0 12px; }
-#reportCanvas { display:block; width:100%; height:auto; background:#0c131f; border:1px solid var(--border-color); border-radius:10px; }
-.report-help { color:var(--text-dim); font-size:11px; padding:8px 2px 18px; line-height:1.4; }
-@media (orientation:landscape) {
-  .app-container {
-    max-width:none; width:100%; height:100dvh;
-    padding: max(env(safe-area-inset-top), 5px) max(env(safe-area-inset-right), 8px) max(env(safe-area-inset-bottom), 5px) max(env(safe-area-inset-left), 8px);
-    display:grid; gap:6px;
-    grid-template-columns:minmax(0, 1.25fr) minmax(72px, .26fr) minmax(0, .95fr) minmax(0, 1.1fr);
-    grid-template-rows:30px minmax(0, 1fr) 72px;
-    grid-template-areas:"top top top top" "pfd controls hsi map" "stats stats stats stats";
-  }
-  .top-bar { grid-area:top; padding:3px 10px; min-height:0; }
-  .pfd-card { grid-area:pfd; flex:none; min-height:0; }
-  .controls-wrap { grid-area:controls; min-height:0; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:5px; }
-  .controls-bar, .aux-controls { display:flex; flex-direction:column; height:auto; gap:5px; }
-  .controls-bar button, .aux-controls button { min-width:0; height:36px; flex:1 1 auto; font-size:clamp(8px, 1.1vw, 11px); padding:2px; line-height:1.1; }
-  .controls-bar { flex:4; min-height:0; }
-  .aux-controls { flex:2; min-height:0; }
-  .hsi-card { grid-area:hsi; flex:none; min-height:0; }
-  .hsi-card #mapCanvas, .hsi-card .hsi-zoom-controls { display:none; }
-  .map-card { grid-area:map; display:block; }
-  .bottom-grid { grid-area:stats; height:auto; min-height:0; grid-template-columns:90px 1fr; gap:6px; }
-  .stats-card { padding:5px; grid-template-columns:repeat(4,1fr); grid-template-rows:1fr; gap:5px; }
-  .stat-box { padding:3px 6px; }
-  .stat-val { font-size:clamp(11px, 1.7vw, 15px); white-space:nowrap; }
-  .stat-label { font-size:8px; white-space:nowrap; }
-  .stat-unit { font-size:9px; }
-}
-@media (orientation:landscape) and (max-height:340px) {
-  .app-container { grid-template-rows:25px minmax(0,1fr) 54px; gap:4px; }
-  .controls-wrap, .controls-bar, .aux-controls { gap:3px; }
-  .controls-bar button, .aux-controls button { height:25px; }
-  .top-bar { font-size:10px; }
-  .stat-label { font-size:7px; }
-}
-@media (orientation:portrait) and (max-height:740px) {
-  .app-container { gap:5px; }
-  .pfd-card { flex:1.2; min-height:155px; }
-  .hsi-card { flex:1; min-height:130px; }
-  .bottom-grid { height:90px; }
-  .controls-bar { height:34px; }
-  .aux-controls { height:30px; }
-}
-@media (prefers-reduced-motion:reduce) { button { transition:none; } }
-
+:root{--bg:#070b12;--panel:#0c131f;--border:#1e2d44;--cyan:#00e5ff;--green:#00e676;--amber:#ffab00;--red:#ff3d00;--dim:#7a8fa6}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#f0f4f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}button{font:750 11px inherit;font-family:inherit;font-weight:750;color:var(--cyan);background:#111c2e;border:1px solid var(--cyan);border-radius:8px;cursor:pointer;touch-action:manipulation;min-height:35px}button:active{background:#00e5ff33}button:focus-visible{outline:2px solid white;outline-offset:2px}.active{color:var(--green);border-color:var(--green);background:#00e67622}.demo{color:var(--amber);border-color:var(--amber);background:#ffab0022}.muted{color:var(--dim);border-color:var(--border)}
+.app{height:100dvh;min-height:570px;max-width:600px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 9px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-rows:34px minmax(180px,1.28fr) auto minmax(140px,.9fr) 108px;gap:7px;background:linear-gradient(#090f18,#05080d)}
+.top{grid-row:1;grid-column:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);font-size:11px;font-weight:800;white-space:nowrap}.brand{color:var(--cyan)}.gps{color:var(--green);font-size:10px}.gps.wait{color:var(--amber)}.gps.error{color:var(--red)}.mode-pill{border:1px solid #00e5ff66;padding:3px 7px;border-radius:4px;color:var(--cyan);background:#00e5ff20}
+.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--border);border-radius:10px;min-width:0;min-height:0}.pfd{grid-row:2}.controls{grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.controls button{min-height:35px;padding:3px}.nav{grid-row:4;display:grid;grid-template-columns:1fr 1.25fr;gap:7px;min-height:0}.bearing{background:#080e17}.mapbox{background:#080e17}.panel canvas{display:block;width:100%;height:100%}.zoom{position:absolute;bottom:5px;left:5px;z-index:2;display:flex;flex-direction:column;gap:4px}.zoom.hidden{display:none}.zoom button{min-width:30px;min-height:29px;font-size:18px}.zoom span{background:#05080dc9;color:var(--dim);font-size:10px;text-align:center;padding:2px}.bottom{grid-row:5;display:grid;grid-template-columns:105px 1fr;gap:7px;min-height:0}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}.stat{background:#ffffff05;border-left:2px solid var(--border);border-radius:5px;padding:5px;display:flex;flex-direction:column;justify-content:center;min-width:0}.label{color:var(--dim);font-size:9px;letter-spacing:.3px}.value{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{color:var(--cyan);font-size:10px}
+.overlay{position:fixed;inset:0;background:#05080df4;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:24px}.overlay.hidden,.report.hidden{display:none}.overlay h1{color:var(--cyan);font-size:24px;margin:0;letter-spacing:1px}.overlay p{color:var(--dim);font-size:14px;line-height:1.5;max-width:350px;margin:0}.overlay button{width:min(300px,100%);height:47px}.overlay small{color:var(--dim);max-width:330px;line-height:1.5}
+.report{position:fixed;inset:0;z-index:30;background:#05080d;display:flex;flex-direction:column}.report-bar{display:flex;align-items:center;gap:9px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:#0d1827;border-bottom:1px solid var(--border)}.report-bar strong{color:var(--cyan);font-size:12px;flex:1}.report-bar button{padding:7px 12px}.report-scroll{overflow-y:auto;flex:1;padding:10px;overscroll-behavior:contain;text-align:center}.report-scroll canvas{width:min(100%,560px);height:auto;display:block;margin:auto;border:1px solid var(--border);border-radius:7px}.report-note{color:var(--dim);font-size:11px;margin:10px auto 20px;max-width:560px;line-height:1.5}
+@media(orientation:landscape){.app{height:100dvh;min-height:0;max-width:none;grid-template-columns:minmax(200px,1.28fr) minmax(95px,.46fr) minmax(160px,.78fr) minmax(185px,1.12fr);grid-template-rows:32px minmax(0,1fr) 68px;gap:6px;padding:5px max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}.top{grid-row:1;grid-column:1/-1}.pfd{grid-row:2;grid-column:1}.controls{grid-row:2;grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));align-self:stretch}.controls button{min-height:0;padding:2px;font-size:10px}.nav{grid-row:2;grid-column:3/5;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px}.bottom{grid-row:3;grid-column:1/-1;grid-template-columns:80px 1fr;gap:6px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.stat{padding:4px}.value{font-size:14px}.label{font-size:8px}}
+@media(orientation:landscape) and (max-height:440px){.app{grid-template-rows:27px minmax(0,1fr) 51px}.controls button{font-size:9px}.stats{padding:3px}.value{font-size:12px}.top{padding:3px 8px}.label{font-size:8px}}
+@media(orientation:portrait) and (max-height:690px){.app{grid-template-rows:30px minmax(150px,1.15fr) auto minmax(115px,.8fr) 93px;gap:4px}.controls button{min-height:31px}.stats{padding:4px}.value{font-size:13px}}
 </style>
 </head>
 <body>
-
-<div class="overlay" id="startOverlay">
- <h1>AERO-DRIVE PFD</h1>
- <p>Use portrait or rotate your phone to landscape. Activate GPS speed (KM/H), track-up CARTO moving map, gyroscope attitude and G-force sensors.</p>
- <button class="overlay-btn" id="initSensorsBtn">ENGAGE SENSORS &amp; GPS</button>
- <button class="overlay-btn reset-btn" id="initDemoBtn" style="height:42px; font-size:12px;">LAUNCH FLIGHT SIM DEMO MODE</button>
- <div class="overlay-sub">Safety Notice: Always keep your eyes on the road and mount device securely before driving.</div>
-</div>
-
-<div class="app-container" id="appContainer">
- <!-- Top Annunciator Bar -->
- <div class="top-bar">
- <span class="brand">AERO-DRIVE</span>
- <span class="gps-status searching" id="gpsStatus">GPS: ACQUIRING</span>
- <span class="mode-pill" id="modePill">by AFH</span>
- </div>
-
- <!-- Primary Flight Display (Attitude + MY KM/H Tape + Elevation Tape) -->
- <div class="pfd-card">
- <canvas id="pfdCanvas"></canvas>
- </div>
-
- <!-- Action Controls (between attitude and bearing/map in portrait) -->
- <div class="controls-wrap">
- <div class="controls-bar">
- <button class="primary" id="calGyroBtn">⊕ ZERO</button>
- <button class="active-green" id="mapToggleBtn">MAP: ON</button>
- <button id="demoToggleBtn">SIM: OFF</button>
- <button class="reset-btn" id="resetTripBtn">RST</button>
- </div>
-  <div class="aux-controls">
-    <button class="active-green" id="awakeBtn">☀ AWAKE: ON</button>
-    <button class="primary" id="saveTripBtn">SAVE TRIP</button>
-  </div>
-  </div>
-
- <!-- Horizontal Situation Indicator + Track-Up Map Overlay + Zoom Buttons -->
- <div class="hsi-card">
- <canvas id="mapCanvas"></canvas>
- <canvas id="hsiCanvas"></canvas>
- <div class="hsi-zoom-controls" id="zoomControls">
- <button class="zoom-btn" id="zoomInBtn" aria-label="Zoom In">+</button>
- <div class="zoom-readout" id="zoomLevelLabel">Z15</div>
- <button class="zoom-btn" id="zoomOutBtn" aria-label="Zoom Out">−</button>
- </div>
- </div>
-
- <!-- Dedicated landscape-only moving map, separate from the HSI instrument. -->
-  <section class="map-card" aria-label="CARTO moving map in landscape">
-    <canvas id="landscapeMapCanvas"></canvas>
-    <div class="landscape-zoom-controls" id="landscapeZoomControls">
-      <button class="zoom-btn" id="landscapeZoomInBtn" aria-label="Landscape zoom in">+</button>
-      <div class="zoom-readout" id="landscapeZoomLabel">Z15</div>
-      <button class="zoom-btn" id="landscapeZoomOutBtn" aria-label="Landscape zoom out">−</button>
-    </div>
-    <span class="map-credit" id="landscapeMapCredit">© OSM © CARTO</span>
-  </section>
-
-  <!-- G-Force & Trip Telemetry -->
- <div class="bottom-grid">
- <div class="gforce-card">
- <canvas id="gCanvas"></canvas>
- </div>
- <div class="stats-card">
- <div class="stat-box">
- <span class="stat-label">Peak Speed</span>
- <div class="stat-val"><span id="peakSpeed">0</span> <span class="stat-unit">KM/H</span></div>
- </div>
- <div class="stat-box">
- <span class="stat-label">Trip Dist</span>
- <div class="stat-val"><span id="tripDist">0.0</span> <span class="stat-unit">KM</span></div>
- </div>
- <div class="stat-box">
- <span class="stat-label">Peak G-Load</span>
- <div class="stat-val"><span id="peakG">1.00</span> <span class="stat-unit">G</span></div>
- </div>
- <div class="stat-box">
- <span class="stat-label">GPS Acc</span>
- <div class="stat-val"><span id="gpsAcc">--</span> <span class="stat-unit">M</span></div>
- </div>
- </div>
- </div>
-
-
-</div>
-<div class="report-overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-label="Trip report">
-  <div class="report-panel">
-    <div class="report-toolbar"><strong>TRIP SNAPSHOT</strong>
-      <button id="shareReportBtn">↗ SHARE</button>
-      <button class="reset-btn" id="closeReportBtn">CLOSE</button>
-    </div>
-    <canvas id="reportCanvas" width="960" height="1536" aria-label="Map with route and speed, elevation and G-force graphs"></canvas>
-    <p class="report-help">SAVE TRIP captures the journey up to the moment you tap it. SHARE opens the system sharing sheet (or saves a PNG). CLOSE returns to the live dashboard without stopping or resetting GPS, sensors, or trip logging. Each later save includes the full journey since the last RST. Screen wake lock cannot guarantee recording while the screen is locked.</p>
-  </div>
-</div>
-
+<div class="overlay" id="overlay"><h1>AERO-DRIVE PFD</h1><p>GPS speed, calibrated horizon, bearing, CARTO moving map and speed-coloured route. Rotate between portrait and landscape at any time.</p><button id="start">ENGAGE SENSORS &amp; GPS</button><button class="muted" id="startDemo">LAUNCH FLIGHT SIM DEMO</button><small>For stationary/passenger demonstration only. Not a certified attitude or navigation instrument. Live GPS and motion permissions require HTTPS or localhost.</small></div>
+<main class="app">
+<header class="top"><span class="brand">AERO-DRIVE</span><span class="gps wait" id="gps">GPS: ACQUIRING</span><span class="mode-pill" id="modePill">by AFH</span></header>
+<section class="panel pfd" aria-label="Attitude and speed"><canvas id="pfdCanvas"></canvas></section>
+<nav class="controls" aria-label="Dashboard controls"><button id="zero">⊕ ZERO</button><button id="mapToggle" class="active">MAP: ON</button><button id="simToggle">SIM: OFF</button><button id="reset" class="muted">RST</button><button id="awake">AWAKE: OFF</button><button id="save">SAVE TRIP</button></nav>
+<section class="nav" aria-label="Bearing and moving map"><div class="panel bearing"><canvas id="hsiCanvas" aria-label="Heading compass"></canvas></div><div class="panel mapbox"><canvas id="mapCanvas" aria-label="Track-up map"></canvas><div class="zoom" id="zoom"><button id="plus" aria-label="Zoom in">+</button><span id="zoomLabel">Z15</span><button id="minus" aria-label="Zoom out">−</button></div></div></section>
+<section class="bottom"><div class="panel"><canvas id="gCanvas" aria-label="G meter"></canvas></div><div class="panel stats"><div class="stat"><span class="label">PEAK SPEED</span><span class="value"><span id="peakSpeed">0</span> <span class="unit">KM/H</span></span></div><div class="stat"><span class="label">TRIP DIST</span><span class="value"><span id="tripDist">0.0</span> <span class="unit">KM</span></span></div><div class="stat"><span class="label">PEAK G-LOAD</span><span class="value"><span id="peakG">1.00</span> <span class="unit">G</span></span></div><div class="stat"><span class="label">GPS ACC</span><span class="value"><span id="gpsAcc">--</span> <span class="unit">M</span></span></div></div></section>
+</main>
+<section class="report hidden" id="report" role="dialog" aria-modal="true" aria-label="Trip snapshot"><div class="report-bar"><strong>TRIP SNAPSHOT • by AFH</strong><button id="share">SHARE</button><button class="muted" id="closeReport">CLOSE</button></div><div class="report-scroll"><canvas id="reportCanvas" width="1000" height="1840"></canvas><p class="report-note">Snapshot only: closing this screen does not stop tracking. SAVE TRIP again to include subsequent journey points. RST clears the active trip.</p></div></section>
 <script>
-(function () {
-  'use strict';
-  // Original CARTO key retained. Client-side keys are visible to users of the page.
-  const CARTO_API_KEY = 'cb1_5qfn_1_10293b1a7aacae2a62d03bec';
-  const SPEED_LIMITS = Object.freeze({ amber: 70, red: 120 });
-  const COLORS = Object.freeze({ green:'#00e676', amber:'#ffab00', red:'#ff3d00', cyan:'#00e5ff', dim:'#7a8fa6' });
-  const DEFAULT_LAT=3.1073, DEFAULT_LON=101.6067;
-  const TAU=Math.PI*2;
-  const $=id=>document.getElementById(id);
-  const speedColor=kmh=>kmh>=SPEED_LIMITS.red?COLORS.red:kmh>=SPEED_LIMITS.amber?COLORS.amber:COLORS.green;
-  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  const isLandscape=()=>window.matchMedia('(orientation: landscape)').matches;
-  const state = {
-    lat:DEFAULT_LAT,lon:DEFAULT_LON,hasRealGps:false,speedKmh:0,targetSpeedKmh:0,
-    altitudeM:0,targetAltitudeM:0,vsiMs:0,heading:0,targetHeading:0,
-    rawPitch:0,rawRoll:0,zeroPitch:0,zeroRoll:0,hasOrientation:false,pitch:0,roll:0,
-    latG:0,longG:0,peakG:1,peakSpeed:0,tripKm:0,gpsAccuracy:null,
-    lastCoords:null,lastAlt:null,lastAltTime:null,lastFixTime:null,demoMode:false,
-    mapEnabled:true,mapZoom:15,minZoom:11,maxZoom:18,
-    sensorsActive:false,wantAwake:true,
-    route:[],history:[],startedAt:null,lastSampleTime:0
-  };
-  const pfdCanvas=$('pfdCanvas'),mapCanvas=$('mapCanvas'),hsiCanvas=$('hsiCanvas'),gCanvas=$('gCanvas'),landscapeMapCanvas=$('landscapeMapCanvas');
-  const pfdCtx=pfdCanvas.getContext('2d'),mapCtx=mapCanvas.getContext('2d'),hsiCtx=hsiCanvas.getContext('2d'),gCtx=gCanvas.getContext('2d'),landscapeMapCtx=landscapeMapCanvas.getContext('2d');
-  const gpsStatusEl=$('gpsStatus'),peakSpeedEl=$('peakSpeed'),tripDistEl=$('tripDist'),peakGEl=$('peakG'),gpsAccEl=$('gpsAcc');
-  const demoToggleBtn=$('demoToggleBtn'),mapToggleBtn=$('mapToggleBtn'),calGyroBtn=$('calGyroBtn'),resetTripBtn=$('resetTripBtn');
-  const startOverlay=$('startOverlay'),zoomControlsEl=$('zoomControls'),zoomLevelLabelEl=$('zoomLevelLabel');
-  const saveTripBtn=$('saveTripBtn'),awakeBtn=$('awakeBtn'),reportOverlay=$('reportOverlay'),reportCanvas=$('reportCanvas');
-  const reportCtx=reportCanvas.getContext('2d');
-  let watchId=null,wakeSentinel=null,orientationAttached=false,motionAttached=false,reportRendering=false,reportSnapshot=null;
-  const tileCache=new Map(),MAX_CACHE=192;
-  function getMapTile(z,x,y) {
-    const n=2**z,wrappedX=((x%n)+n)%n;
-    if(y<0||y>=n)return null;
-    const key=`${z}/${wrappedX}/${y}`;
-    if(tileCache.has(key)) { const entry=tileCache.get(key);tileCache.delete(key);tileCache.set(key,entry);return entry; }
-    const img=new Image();img.crossOrigin='anonymous';
-    const entry={img,loaded:false,error:false,promise:null};
-    entry.promise=new Promise(resolve=>{img.onload=()=>{entry.loaded=true;resolve(true);};img.onerror=()=>{entry.error=true;resolve(false);};});
-    const sub=['a','b','c','d'][(wrappedX+y)%4];
-    img.src=`https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png?key=${encodeURIComponent(CARTO_API_KEY)}`;
-    tileCache.set(key,entry);
-    while(tileCache.size>MAX_CACHE)tileCache.delete(tileCache.keys().next().value);
-    return entry;
-  }
-  function latLonToTileCoords(lat,lon,zoom){
-    const n=2**zoom,rad=clamp(lat,-85.05112878,85.05112878)*Math.PI/180;
-    return {x:((lon+180)/360)*n,y:(1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)*n/2};
-  }
-  function haversineKm(a,b,c,d){const R=6371,p=(c-a)*Math.PI/180,l=(d-b)*Math.PI/180,k=Math.sin(p/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(l/2)**2;return 2*R*Math.atan2(Math.sqrt(k),Math.sqrt(1-k));}
-  function lerpAngle(a,b,t){return (a+(((b-a+540)%360)-180)*t+360)%360;}
-  // Resize only if dimensions actually changed (assigning width resets canvas state).
-  function resizeCanvases(){
-    const dpr=Math.min(window.devicePixelRatio||1,3);
-    for(const canvas of [pfdCanvas,mapCanvas,hsiCanvas,gCanvas,landscapeMapCanvas]){
-      const rect=canvas.getBoundingClientRect();
-      const width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
-      if(width<1||height<1)continue;
-      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);}
-    }
-  }
-  let resizePending=false;
-  function requestCanvasResize(){if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;resizeCanvases();});}
-  window.addEventListener('resize',requestCanvasResize);
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',requestCanvasResize);
-  if('ResizeObserver' in window){new ResizeObserver(requestCanvasResize).observe($('appContainer'));}
-  function screenAngle(){
-    const val=window.screen&&window.screen.orientation&&Number.isFinite(window.screen.orientation.angle)?window.screen.orientation.angle:typeof window.orientation==='number'?window.orientation:0;
-    return ((val%360)+360)%360;
-  }
-  function screenCompensate(beta,gamma){
-    // Portrait-relative tilt mapped into CURRENT display axes. Calibration removes mount offset.
-    const theta=screenAngle()*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta);
-    return {pitch:beta*c+gamma*s,roll:gamma*c-beta*s};
-  }
-  function applyOrientationRotation(){
-    if(state.hasOrientation){const v=screenCompensate(state.deviceBeta,state.deviceGamma);state.rawPitch=v.pitch;state.rawRoll=v.roll;calibrateGyro(false);}
-    requestCanvasResize();
-  }
-  window.addEventListener('orientationchange',()=>setTimeout(applyOrientationRotation,180));
-  if(window.screen&&window.screen.orientation&&window.screen.orientation.addEventListener)window.screen.orientation.addEventListener('change',()=>setTimeout(applyOrientationRotation,180));
-  function handleOrientation(e){
-    if(state.demoMode)return;
-    if(typeof e.beta==='number'&&typeof e.gamma==='number'){
-      state.deviceBeta=e.beta;state.deviceGamma=e.gamma;
-      const angles=screenCompensate(e.beta,e.gamma);
-      state.rawPitch=angles.pitch;state.rawRoll=angles.roll;
-      if(!state.hasOrientation){state.hasOrientation=true;calibrateGyro(false);}
-    }
-    if(typeof e.webkitCompassHeading==='number'&&Number.isFinite(e.webkitCompassHeading)&&state.targetSpeedKmh<5)state.targetHeading=e.webkitCompassHeading;
-  }
-  function handleMotion(e){
-    if(state.demoMode)return;
-    const a=e.acceleration;if(!a||a.x==null||a.y==null)return;
-    const t=screenAngle()*Math.PI/180,x=a.x*Math.cos(t)-a.y*Math.sin(t),y=a.x*Math.sin(t)+a.y*Math.cos(t);
-    state.latG=state.latG*.7+(x/9.81)*.3;
-    state.longG=state.longG*.7+(y/9.81)*.3;
-    const totalG=Math.sqrt(1+state.latG**2+state.longG**2);
-    if(totalG>state.peakG&&totalG<4){state.peakG=totalG;peakGEl.textContent=state.peakG.toFixed(2);}
-  }
-  function setGpsStatus(text,kind=''){gpsStatusEl.textContent=text;gpsStatusEl.className='gps-status'+(kind?' '+kind:'');}
-  async function setWakeLock(enable){
-    state.wantAwake=enable;
-    if(!enable){if(wakeSentinel){try{await wakeSentinel.release();}catch(_){}wakeSentinel=null;}awakeBtn.textContent='☾ AWAKE: OFF';awakeBtn.classList.remove('active-green');return;}
-    if(document.visibilityState!=='visible')return;
-    if(!('wakeLock' in navigator)){awakeBtn.textContent='AWAKE: N/A';return;}
-    try{wakeSentinel=await navigator.wakeLock.request('screen');awakeBtn.textContent='☀ AWAKE: ON';awakeBtn.classList.add('active-green');
-      wakeSentinel.addEventListener('release',()=>{wakeSentinel=null;if(state.wantAwake){awakeBtn.textContent='AWAKE: PAUSED';awakeBtn.classList.remove('active-green');}});
-    }catch(_){awakeBtn.textContent='AWAKE: BLOCKED';awakeBtn.classList.remove('active-green');}
-  }
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state.wantAwake&&state.sensorsActive&&!wakeSentinel)setWakeLock(true);});
-  async function startSensors(useDemo=false){
-    startOverlay.classList.add('hidden');requestCanvasResize();
-    if(useDemo){state.sensorsActive=true;toggleDemoMode(true);await setWakeLock(true);return;}
-    // Initiate both iOS permissions from the SAME tap gesture, before awaiting either.
-    let orientationPerm=Promise.resolve(true),motionPerm=Promise.resolve(true);
-    if(!orientationAttached&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      try{orientationPerm=DeviceOrientationEvent.requestPermission().then(v=>v==='granted').catch(()=>false);}catch(_){orientationPerm=Promise.resolve(false);}
-    }
-    if(!motionAttached&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-      try{motionPerm=DeviceMotionEvent.requestPermission().then(v=>v==='granted').catch(()=>false);}catch(_){motionPerm=Promise.resolve(false);}
-    }
-    const [allowOrientation,allowMotion]=await Promise.all([orientationPerm,motionPerm]);
-    if(allowOrientation&&!orientationAttached&&typeof DeviceOrientationEvent!=='undefined'){window.addEventListener('deviceorientation',handleOrientation);orientationAttached=true;}
-    if(allowMotion&&!motionAttached&&typeof DeviceMotionEvent!=='undefined'){window.addEventListener('devicemotion',handleMotion);motionAttached=true;}
-    if('geolocation' in navigator&&watchId===null){
-      watchId=navigator.geolocation.watchPosition(handlePosition,handlePositionError,{enableHighAccuracy:true,maximumAge:500,timeout:10000});
-      setGpsStatus('GPS: ACQUIRING','searching');
-    }else if(!('geolocation' in navigator)){setGpsStatus('GPS: UNSUPPORTED','error');}
-    state.sensorsActive=true;await setWakeLock(true);
-  }
-  function addRoutePoint(lat,lon,speed,alt,g,ts,accuracy,simulation=false){
-    if(!simulation&&(accuracy==null||accuracy>50))return;
-    const last=state.route[state.route.length-1];
-    const dist=last?haversineKm(last.lat,last.lon,lat,lon):0;
-    if(last&&!state.pendingRouteBreak&&dist<.003&&ts-last.t<4000)return;
-    const isGap=!!last&&(state.pendingRouteBreak||dist>1||ts-last.t>45000);
-    state.pendingRouteBreak=false;
-    state.route.push({lat,lon,speed:Math.max(0,speed),alt:Number.isFinite(alt)?alt:0,g,t:ts,breakBefore:isGap});
-    if(!state.startedAt)state.startedAt=ts;
-    // Keep bounded in memory for multi-hour trips; do not bridge an evicted portion.
-    if(state.route.length>20000){state.route.splice(0,1000);state.route[0].breakBefore=true;}
-  }
-  function sampleHistory(t){
-    if(!state.sensorsActive||(!state.demoMode&&!state.hasRealGps))return;
-    if(t-state.lastSampleTime<1500)return;state.lastSampleTime=t;
-    const g=Math.sqrt(1+state.latG**2+state.longG**2);
-    if(!state.startedAt)state.startedAt=t;
-    state.history.push({t,speed:state.speedKmh,alt:state.altitudeM,g});
-    if(state.history.length>20000)state.history.splice(0,1000);
-  }
-  function handlePosition(pos){
-    if(state.demoMode)return;
-    const c=pos.coords,now=pos.timestamp||Date.now();
-    if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return;
-    state.lat=c.latitude;state.lon=c.longitude;state.hasRealGps=true;
-    setGpsStatus('GPS: 3D FIX');
-    if(c.accuracy!=null){state.gpsAccuracy=Math.round(c.accuracy);gpsAccEl.textContent=state.gpsAccuracy;}
-    if(c.speed!=null&&c.speed>=0){state.targetSpeedKmh=c.speed*3.6;state.peakSpeed=Math.max(state.peakSpeed,Math.round(state.targetSpeedKmh));peakSpeedEl.textContent=state.peakSpeed;}
-    if(c.altitude!=null){
-      state.targetAltitudeM=c.altitude;
-      if(state.lastAlt!==null&&state.lastAltTime!==null){const sec=(now-state.lastAltTime)/1000;if(sec>.5)state.vsiMs=state.vsiMs*.7+(c.altitude-state.lastAlt)/sec*.3;}
-      state.lastAlt=c.altitude;state.lastAltTime=now;
-    }
-    if(c.heading!=null&&Number.isFinite(c.heading)&&state.targetSpeedKmh>=5)state.targetHeading=c.heading;
-    if(state.lastCoords&&c.accuracy!=null&&c.accuracy<35){
-      const dist=haversineKm(state.lastCoords.lat,state.lastCoords.lon,c.latitude,c.longitude),sec=(now-state.lastFixTime)/1000;
-      if(dist>.003&&dist<1&&sec>0&&sec<45&&dist*3600/sec<400){state.tripKm+=dist;tripDistEl.textContent=state.tripKm.toFixed(1);}
-    }
-    if(c.accuracy!=null&&c.accuracy<50){state.lastCoords={lat:c.latitude,lon:c.longitude};state.lastFixTime=now;}
-    addRoutePoint(c.latitude,c.longitude,state.targetSpeedKmh,c.altitude??state.targetAltitudeM,Math.sqrt(1+state.latG**2+state.longG**2),now,c.accuracy);
-  }
-  function handlePositionError(e){if(!state.demoMode)setGpsStatus(e&&e.code===1?'GPS: DENIED':'GPS: NO SIGNAL','error');}
-  function calibrateGyro(flash=true){
-    if(!state.hasOrientation&&!state.demoMode)return;
-    state.zeroPitch=state.rawPitch;state.zeroRoll=state.rawRoll;
-    if(flash){calGyroBtn.classList.add('active-green');setTimeout(()=>calGyroBtn.classList.remove('active-green'),550);}
-  }
-  function toggleDemoMode(forceState){
-    const next=typeof forceState==='boolean'?forceState:!state.demoMode;
-    if(!next&&!orientationAttached&&!motionAttached&&watchId===null){startSensors(false);}
-    state.demoMode=next;
-    demoToggleBtn.textContent=next?'SIM: ON':'SIM: OFF';demoToggleBtn.classList.toggle('demo-active',next);
-    if(next){setGpsStatus('SIM: ACTIVE','searching');gpsAccEl.textContent='3';if(!state.hasRealGps){state.lat=DEFAULT_LAT;state.lon=DEFAULT_LON;}}
-    else{setGpsStatus(state.hasRealGps?'GPS: 3D FIX':'GPS: ACQUIRING',state.hasRealGps?'':'searching');gpsAccEl.textContent=state.gpsAccuracy??'--';}
-    // Separate simulated fixes from real ones (do not draw a false connecting line).
-    if(state.route.length)state.pendingRouteBreak=true;
-    state.lastCoords=null;state.lastFixTime=null;
-  }
-  function toggleMap(){
-    state.mapEnabled=!state.mapEnabled;
-    mapToggleBtn.textContent=state.mapEnabled?'MAP: ON':'MAP: OFF';mapToggleBtn.classList.toggle('active-green',state.mapEnabled);mapToggleBtn.classList.toggle('reset-btn',!state.mapEnabled);
-    zoomControlsEl.classList.toggle('hidden',!state.mapEnabled);
-    $('landscapeZoomControls').classList.toggle('hidden',!state.mapEnabled);
-    $('landscapeMapCredit').classList.toggle('hidden',!state.mapEnabled);
-  }
-  function changeMapZoom(delta){state.mapZoom=clamp(state.mapZoom+delta,state.minZoom,state.maxZoom);zoomLevelLabelEl.textContent=$('landscapeZoomLabel').textContent=`Z${state.mapZoom}`;}
-  function resetTrip(){
-    state.tripKm=0;state.peakSpeed=0;state.peakG=1;state.route=[];state.history=[];
-    state.startedAt=null;state.lastSampleTime=0;state.lastCoords=null;state.lastFixTime=null;state.pendingRouteBreak=false;
-    tripDistEl.textContent='0.0';peakSpeedEl.textContent='0';peakGEl.textContent='1.00';
-    saveTripBtn.disabled=false;saveTripBtn.textContent='SAVE TRIP';
-  }
-  $('initSensorsBtn').addEventListener('click',()=>startSensors(false));
-  $('initDemoBtn').addEventListener('click',()=>startSensors(true));
-  calGyroBtn.addEventListener('click',()=>calibrateGyro(true));
-  mapToggleBtn.addEventListener('click',toggleMap);
-  $('zoomInBtn').addEventListener('click',()=>changeMapZoom(1));
-  $('zoomOutBtn').addEventListener('click',()=>changeMapZoom(-1));
-  $('landscapeZoomInBtn').addEventListener('click',()=>changeMapZoom(1));
-  $('landscapeZoomOutBtn').addEventListener('click',()=>changeMapZoom(-1));
-  demoToggleBtn.addEventListener('click',()=>toggleDemoMode());
-  resetTripBtn.addEventListener('click',resetTrip);
-  awakeBtn.addEventListener('click',()=>setWakeLock(!state.wantAwake));
-  $('closeReportBtn').addEventListener('click',()=>{reportOverlay.classList.remove('open');});
-  $('shareReportBtn').addEventListener('click',shareReport);
-  // A saved report freezes its own data; the live trip and GPS continue uninterrupted.
-  function captureTripSnapshot(){
-    return {savedAt:Date.now(),startedAt:state.startedAt,tripKm:state.tripKm,
-      peakSpeed:state.peakSpeed,peakG:state.peakG,speedKmh:state.speedKmh,
-      altitudeM:state.altitudeM,lat:state.lat,lon:state.lon,
-      route:state.route.map(p=>({...p})),history:state.history.map(p=>({...p}))};
-  }
-  saveTripBtn.addEventListener('click',async()=>{
-    if(reportRendering)return;
-    const snapshot=captureTripSnapshot();
-    reportSnapshot=snapshot;reportOverlay.classList.add('open');reportOverlay.scrollTop=0;reportRendering=true;
-    $('shareReportBtn').disabled=true;saveTripBtn.disabled=true;
-    try{await buildReport(snapshot);$('shareReportBtn').disabled=false;}
-    catch(err){alert(`Trip snapshot unavailable: ${err.message}`);reportOverlay.classList.remove('open');}
-    finally{reportRendering=false;saveTripBtn.disabled=false;}
-  });
-  let demoTime=0;
-  function updateState(dt){
-    if(state.demoMode){
-      demoTime+=dt;
-      state.targetSpeedKmh=90+Math.sin(demoTime*.25)*62;
-      state.targetAltitudeM=45+Math.sin(demoTime*.25)*14;
-      state.vsiMs=Math.cos(demoTime*.25)*1.4;
-      state.targetHeading=(68+Math.sin(demoTime*.18)*32+360)%360;
-      const simRoll=Math.sin(demoTime*.55)*8.5,simPitch=Math.cos(demoTime*.35)*3.2;
-      state.pitch+=(simPitch-state.pitch)*.12;state.roll+=(simRoll-state.roll)*.12;
-      state.latG=-(simRoll/22);state.longG=Math.cos(demoTime*.4)*.18;
-    }else{
-      const targetPitch=clamp(state.rawPitch-state.zeroPitch,-30,30),targetRoll=clamp(state.rawRoll-state.zeroRoll,-45,45);
-      state.pitch+=(targetPitch-state.pitch)*.18;state.roll+=(targetRoll-state.roll)*.18;
-    }
-    state.speedKmh+=(state.targetSpeedKmh-state.speedKmh)*.15;
-    state.altitudeM+=(state.targetAltitudeM-state.altitudeM)*.15;
-    state.heading=lerpAngle(state.heading,state.targetHeading,.12);
-    if(state.demoMode){
-      const distKm=state.speedKmh*dt/3600,rad=state.heading*Math.PI/180;
-      state.lat+=(distKm/111.32)*Math.cos(rad);
-      state.lon+=(distKm/(111.32*Math.cos(state.lat*Math.PI/180)))*Math.sin(rad);
-      state.tripKm+=distKm;
-      tripDistEl.textContent=state.tripKm.toFixed(1);
-      state.peakSpeed=Math.max(state.peakSpeed,Math.round(state.speedKmh));peakSpeedEl.textContent=state.peakSpeed;
-      state.peakG=Math.max(state.peakG,Math.sqrt(1+state.latG**2+state.longG**2));peakGEl.textContent=state.peakG.toFixed(2);
-      const now=Date.now();addRoutePoint(state.lat,state.lon,state.speedKmh,state.altitudeM,Math.sqrt(1+state.latG**2+state.longG**2),now,3,true);
-    }
-    sampleHistory(Date.now());
-  }
-
-  // Speed-coloured connected breadcrumb segments, respecting discontinuities.
-  function drawBreadcrumbs(ctx,route,project,width=3){
-    if(route.length<2)return;
-    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-    // Group consecutive segments of the same band to avoid little seams in PNG exports.
-    let activeColor=null,open=false;
-    const flush=()=>{if(open){ctx.stroke();open=false;}};
-    for(let i=1;i<route.length;i++){
-      const prev=route[i-1],pt=route[i];
-      if(pt.breakBefore||haversineKm(prev.lat,prev.lon,pt.lat,pt.lon)>1.2){flush();continue;}
-      const color=speedColor(pt.speed),a=project(prev),b=project(pt);
-      if(!Number.isFinite(a.x+b.x+a.y+b.y)){flush();continue;}
-      if(color!==activeColor||!open){flush();activeColor=color;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);open=true;}
-      ctx.lineTo(b.x,b.y);
-    }
-    flush();ctx.restore();
-  }
-  function drawPFD(){
-    const w=pfdCanvas.clientWidth,h=pfdCanvas.clientHeight,ctx=pfdCtx;
-    if(!w||!h)return;ctx.clearRect(0,0,w,h);
-    const cx=w/2,cy=h/2,tapeW=clamp(w*.16,42,64);
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(-state.roll*Math.PI/180);
-    const pitchPxPerDeg=h/46,pitchOffset=state.pitch*pitchPxPerDeg;
-    const sky=ctx.createLinearGradient(0,-h,0,pitchOffset);sky.addColorStop(0,'#0a254d');sky.addColorStop(1,'#1d6ce0');
-    ctx.fillStyle=sky;ctx.fillRect(-w*1.5,-h*1.5,w*3,h*1.5+pitchOffset);
-    const ground=ctx.createLinearGradient(0,pitchOffset,0,h);ground.addColorStop(0,'#734b2c');ground.addColorStop(1,'#362010');
-    ctx.fillStyle=ground;ctx.fillRect(-w*1.5,pitchOffset,w*3,h*1.5);
-    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-w*1.5,pitchOffset);ctx.lineTo(w*1.5,pitchOffset);ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='600 10px sans-serif';ctx.textBaseline='middle';
-    for(let deg=-20;deg<=20;deg+=5){
-      if(deg===0)continue;const y=pitchOffset-deg*pitchPxPerDeg;if(Math.abs(y)>h*.42)continue;
-      const lw=deg%10===0?34:18;ctx.strokeStyle='#ffffffd8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-lw,y);ctx.lineTo(lw,y);ctx.stroke();
-      if(deg%10===0){let t=(deg>0?'+':'')+deg+'°';ctx.textAlign='right';ctx.fillText(t,-lw-5,y);ctx.textAlign='left';ctx.fillText(t,lw+5,y);}
-    }ctx.restore();
-    const bankR=Math.min(w*.32,h*.38);ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='#ffffffbd';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.arc(0,0,bankR,-135*Math.PI/180,-45*Math.PI/180);ctx.stroke();
-    for(const ang of [-45,-30,-20,-10,0,10,20,30,45]){const rad=(ang-90)*Math.PI/180,t=ang%30===0?8:5;ctx.beginPath();ctx.moveTo(Math.cos(rad)*bankR,Math.sin(rad)*bankR);ctx.lineTo(Math.cos(rad)*(bankR+t),Math.sin(rad)*(bankR+t));ctx.stroke();}
-    ctx.save();ctx.rotate(-state.roll*Math.PI/180);ctx.fillStyle=COLORS.cyan;ctx.beginPath();ctx.moveTo(0,-bankR+2);ctx.lineTo(-6,-bankR+11);ctx.lineTo(6,-bankR+11);ctx.closePath();ctx.fill();ctx.restore();ctx.restore();
-    ctx.strokeStyle=ctx.fillStyle=COLORS.amber;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-46,cy);ctx.lineTo(cx-16,cy);ctx.lineTo(cx-16,cy+7);ctx.moveTo(cx+46,cy);ctx.lineTo(cx+16,cy);ctx.lineTo(cx+16,cy+7);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,3.5,0,TAU);ctx.fill();
-    if(w>180){ctx.fillStyle='#070b12bb';ctx.fillRect(cx-67,h-26,134,20);ctx.fillStyle=COLORS.cyan;ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.fillText(`PITCH ${state.pitch>=0?'+':''}${state.pitch.toFixed(1)}° ROLL ${state.roll.toFixed(1)}°`,cx,h-13);}
-    drawTape(ctx,0,0,tapeW,h,state.speedKmh,10,3.2,'KM/H',true);
-    drawTape(ctx,w-tapeW,0,tapeW,h,state.altitudeM,10,3.2,'ELEV M',false);
-  }
-  function drawTape(ctx,x,y,w,h,val,step,pxPerUnit,label,left){
-    const cy=h/2;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-    ctx.fillStyle='#070b12c5';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#ffffff40';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(left?x+w:x,0);ctx.lineTo(left?x+w:x,h);ctx.stroke();
-    if(left){
-      // One centralized source of truth for tape, needle, breadcrumbs, report.
-      const intervals=[[0,SPEED_LIMITS.amber,COLORS.green],[SPEED_LIMITS.amber,SPEED_LIMITS.red,COLORS.amber],[SPEED_LIMITS.red,Math.max(300,val+h/pxPerUnit),COLORS.red]];
-      for(const [a,b,color]of intervals){const top=cy-(b-val)*pxPerUnit,bottom=cy-(a-val)*pxPerUnit;ctx.fillStyle=color;ctx.fillRect(x+w-4,top,4,bottom-top);}
-    }
-    const minor=step/2,min=Math.floor((val-h/(2*pxPerUnit))/minor)*minor,max=Math.ceil((val+h/(2*pxPerUnit))/minor)*minor;
-    ctx.fillStyle='#e2e8f0';ctx.font='600 11px sans-serif';ctx.textBaseline='middle';ctx.textAlign=left?'right':'left';
-    for(let v=min;v<=max;v+=minor){if(left&&v<0)continue;const ty=cy-(v-val)*pxPerUnit,major=v%step===0,tickW=major?10:5;ctx.strokeStyle='#ffffffbd';ctx.lineWidth=1.5;ctx.beginPath();if(left){ctx.moveTo(x+w-4,ty);ctx.lineTo(x+w-4-tickW,ty);}else{ctx.moveTo(x,ty);ctx.lineTo(x+tickW,ty);}ctx.stroke();if(major)ctx.fillText(Math.round(v).toString(),left?x+w-17:x+13,ty);}
-    const color=left?speedColor(val):COLORS.cyan,boxH=34;
-    ctx.fillStyle='#05080d';ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.fillRect(x+2,cy-boxH/2,w-4,boxH);ctx.strokeRect(x+2,cy-boxH/2,w-4,boxH);
-    ctx.fillStyle=left?color:'#ffffff';ctx.font=`800 ${w<55?15:17}px sans-serif`;ctx.textAlign='center';ctx.fillText(Math.round(val).toString(),x+w/2,cy+1);
-    ctx.fillStyle='#070b12';ctx.fillRect(x,h-18,w,18);ctx.fillStyle=COLORS.cyan;ctx.font='700 9px sans-serif';ctx.fillText(label,x+w/2,h-9);ctx.restore();
-  }
-  // Drawing a full rotated tile coverage, not only 3x3: landscape map may be wider.
-  function drawMapInCanvas(canvas,ctx,dimmed){
-    const w=canvas.clientWidth,h=canvas.clientHeight;
-    if(w<1||h<1)return;ctx.clearRect(0,0,w,h);
-    if(!state.mapEnabled)return;
-    const cx=w/2,cy=h/2+(dimmed?8:0),zoom=state.mapZoom,center=latLonToTileCoords(state.lat,state.lon,zoom),tileSize=256;
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(-state.heading*Math.PI/180);ctx.globalAlpha=dimmed?.72:1;
-    const baseX=Math.floor(center.x),baseY=Math.floor(center.y),fx=(center.x-baseX)*tileSize,fy=(center.y-baseY)*tileSize;
-    const radius=Math.ceil(Math.hypot(w,h)/(2*tileSize))+2;
-    for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
-      const tx=dx*tileSize-fx,ty=dy*tileSize-fy;
-      const tile=getMapTile(zoom,baseX+dx,baseY+dy);
-      if(tile&&tile.loaded)ctx.drawImage(tile.img,tx,ty,tileSize,tileSize);
-    }
-    // Project world coordinates at the same center and with the same track-up rotation.
-    drawBreadcrumbs(ctx,state.route,p=>{const q=latLonToTileCoords(p.lat,p.lon,zoom),dx=(q.x-center.x)*tileSize,dy=(q.y-center.y)*tileSize;return {x:dx,y:dy};},4);
-    ctx.restore();
-    if(dimmed){const vignette=ctx.createRadialGradient(cx,cy,Math.min(w,h)*.22,cx,cy,Math.max(w,h)*.65);vignette.addColorStop(0,'#070c141f');vignette.addColorStop(.75,'#070c1485');vignette.addColorStop(1,'#070c14db');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);}
-    else{
-      // Fixed vehicle icon and heading box on the separate landscape moving map.
-      ctx.strokeStyle='#fff';ctx.fillStyle=COLORS.cyan;ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx+7,cy+9);ctx.lineTo(cx,cy+4);ctx.lineTo(cx-7,cy+9);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle='#05080de8';ctx.fillRect(cx-33,8,66,24);ctx.fillStyle=COLORS.cyan;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${String(Math.round(state.heading)%360).padStart(3,'0')}°`,cx,20);
-      ctx.textBaseline='alphabetic';
-    }
-  }
-  function drawHSI(){
-    const w=hsiCanvas.clientWidth,h=hsiCanvas.clientHeight,ctx=hsiCtx;if(w<1||h<1)return;
-    ctx.clearRect(0,0,w,h);
-    const cx=w/2,cy=h/2+8,r=Math.max(22,Math.min(w*.35,h*.42));
-    if(isLandscape()){ctx.fillStyle='#070c14';ctx.fillRect(0,0,w,h);} else if(state.mapEnabled){ctx.strokeStyle='#070b12a6';ctx.lineWidth=22;ctx.beginPath();ctx.arc(cx,cy,r-11,0,TAU);ctx.stroke();}
-    const hdg=String(Math.round(state.heading)%360).padStart(3,'0')+'°';
-    ctx.fillStyle='#05080de6';ctx.strokeStyle=COLORS.cyan;ctx.lineWidth=1.5;ctx.fillRect(cx-28,6,56,20);ctx.strokeRect(cx-28,6,56,20);
-    ctx.fillStyle=COLORS.cyan;ctx.font='800 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(hdg,cx,16);
-    ctx.fillStyle=COLORS.amber;ctx.beginPath();ctx.moveTo(cx,cy-r-2);ctx.lineTo(cx-5,cy-r-9);ctx.lineTo(cx+5,cy-r-9);ctx.closePath();ctx.fill();
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(-state.heading*Math.PI/180);
-    ctx.strokeStyle='#00e5ff77';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
-    const cardinals={0:'N',90:'E',180:'S',270:'W'};
-    for(let deg=0;deg<360;deg+=5){
-      const rad=(deg-90)*Math.PI/180,major=deg%30===0,med=deg%10===0,len=major?9:med?6:3;
-      ctx.strokeStyle=major?'#fff':'#ffffff8c';ctx.lineWidth=major?1.5:1;
-      ctx.beginPath();ctx.moveTo(Math.cos(rad)*(r-len),Math.sin(rad)*(r-len));ctx.lineTo(Math.cos(rad)*r,Math.sin(rad)*r);ctx.stroke();
-      if(major){ctx.save();ctx.translate(Math.cos(rad)*(r-19),Math.sin(rad)*(r-19));ctx.rotate(deg*Math.PI/180);ctx.fillStyle=deg===0?COLORS.red:cardinals[deg]?COLORS.cyan:'#f1f5f9';ctx.font=cardinals[deg]?'800 12px sans-serif':'700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cardinals[deg]||(deg/10).toString(),0,0);ctx.restore();}
-    }
-    ctx.strokeStyle='#e040fb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r+28);ctx.lineTo(0,r-28);ctx.stroke();ctx.restore();
-    ctx.save();ctx.strokeStyle='#05080d';ctx.lineWidth=2.5;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx+3,cy-4);ctx.lineTo(cx+12,cy+2);ctx.lineTo(cx+12,cy+5);ctx.lineTo(cx+3,cy+3);ctx.lineTo(cx+3,cy+10);ctx.lineTo(cx+7,cy+13);ctx.lineTo(cx-7,cy+13);ctx.lineTo(cx-3,cy+10);ctx.lineTo(cx-3,cy+3);ctx.lineTo(cx-12,cy+5);ctx.lineTo(cx-12,cy+2);ctx.lineTo(cx-3,cy-4);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
-    // Move corner readouts lower on very narrow landscape HSI so they don't clash with heading.
-    const cornerY=w<260? h-42:6;
-    ctx.fillStyle='#070b12cc';ctx.fillRect(6,cornerY,76,32);ctx.fillRect(w-82,cornerY,76,32);
-    ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.font='700 9px sans-serif';ctx.fillStyle=COLORS.dim;ctx.fillText('GS',11,cornerY+10);ctx.fillStyle=speedColor(state.speedKmh);ctx.font='700 12px sans-serif';ctx.fillText(`${Math.round(state.speedKmh)} KM/H`,11,cornerY+24);
-    ctx.textAlign='right';ctx.font='700 9px sans-serif';ctx.fillStyle=COLORS.dim;ctx.fillText('VSI',w-11,cornerY+10);ctx.fillStyle=COLORS.cyan;ctx.font='700 12px sans-serif';ctx.fillText(`${state.vsiMs>=0?'+':''}${state.vsiMs.toFixed(1)} m/s`,w-11,cornerY+24);
-    if(!isLandscape()&&state.mapEnabled){ctx.fillStyle='#ffffff66';ctx.font='8px sans-serif';ctx.fillText('© OSM © CARTO',w-8,h-6);}
-  }
-  function drawGForce(){
-    const w=gCanvas.clientWidth,h=gCanvas.clientHeight,ctx=gCtx;if(!w||!h)return;
-    ctx.clearRect(0,0,w,h);
-    const cx=w/2,cy=h/2+5,r=Math.min(w,h)*.36;
-    ctx.fillStyle=COLORS.dim;ctx.font='700 9px sans-serif';ctx.textAlign='left';ctx.fillText('G-METER',8,13);
-    ctx.strokeStyle='#ffffff2e';ctx.lineWidth=1;
-    for(const f of [.5,1]){ctx.beginPath();ctx.arc(cx,cy,r*f,0,TAU);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
-    const x=cx+clamp(state.latG,-1.2,1.2)*r,y=cy-clamp(state.longG,-1.2,1.2)*r;
-    ctx.fillStyle='#00e5ff48';ctx.beginPath();ctx.arc(x,y,9,0,TAU);ctx.fill();ctx.fillStyle=COLORS.cyan;ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fill();
-  }
-  let lastTime=performance.now();
-  function loop(now){
-    const dt=Math.min(.1,Math.max(0,(now-lastTime)/1000));lastTime=now;
-    updateState(dt);
-    drawPFD();
-    if(isLandscape()){drawMapInCanvas(landscapeMapCanvas,landscapeMapCtx,false);mapCtx.clearRect(0,0,mapCanvas.clientWidth,mapCanvas.clientHeight);}else{drawMapInCanvas(mapCanvas,mapCtx,true);}
-    drawHSI();drawGForce();requestAnimationFrame(loop);
-  }
-
-  function drawSoftRoute(ctx,points,project,width){
-    // Continuous round-capped route with gently interpolated midpoints. Do not connect GPS gaps.
-    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=width;
-    for(let i=1;i<points.length;i++){
-      const a=points[i-1],b=points[i];if(b.breakBefore||haversineKm(a.lat,a.lon,b.lat,b.lon)>1.2)continue;
-      const p0=project(a),p1=project(b);
-      if(!Number.isFinite(p0.x+p0.y+p1.x+p1.y))continue;
-      ctx.strokeStyle=speedColor(b.speed);
-      ctx.beginPath();ctx.moveTo(p0.x,p0.y);
-      // Catmull-Rom-like cubic interpolation through real samples: curves the
-      // rendered line but never modifies recorded fixes or bridges gaps.
-      const before=i>1&&!a.breakBefore?project(points[i-2]):p0;
-      const after=i+1<points.length&&!points[i+1].breakBefore?project(points[i+1]):p1;
-      ctx.bezierCurveTo(p0.x+(p1.x-before.x)/6,p0.y+(p1.y-before.y)/6,
-                        p1.x-(after.x-p0.x)/6,p1.y-(after.y-p0.y)/6,p1.x,p1.y);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  function reportFitBounds(route,W,H,fallbackLat,fallbackLon){
-    // Continuous Mercator zoom avoids large jumps between whole-number tile levels.
-    // Fit the actual route within 94% of map width and 90% of height.
-    const points=route.length?route:[{lat:fallbackLat,lon:fallbackLon}];
-    const first=latLonToTileCoords(points[0].lat,points[0].lon,0);
-    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-    for(const p of points){
-      const projected=latLonToTileCoords(p.lat,p.lon,0);
-      // Keep trips crossing the international date line in one continuous frame.
-      const x=projected.x+Math.round(first.x-projected.x);
-      minX=Math.min(minX,x);maxX=Math.max(maxX,x);
-      minY=Math.min(minY,projected.y);maxY=Math.max(maxY,projected.y);
-    }
-    const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
-    const lat=Math.atan(Math.sinh(Math.PI*(1-2*midY)))*180/Math.PI;
-    const lon=midX*360-180;
-    const spanX=Math.max(maxX-minX,1e-9),spanY=Math.max(maxY-minY,1e-9);
-    const zoom=clamp(Math.log2(Math.min(W*.94/(256*spanX),H*.90/(256*spanY))),1,19.25);
-    return {lat,lon,zoom};
-  }
-  async function reportBackgroundMap(ctx,x,y,w,h,route,snapshot){
-    const center=reportFitBounds(route,w,h,snapshot.lat,snapshot.lon);
-    // CARTO raster tiles remain integer zoom; scaling them lets route framing be fractional.
-    const tileZoom=Math.min(18,Math.floor(center.zoom)),tileSize=256*2**(center.zoom-tileZoom);
-    const t=latLonToTileCoords(center.lat,center.lon,tileZoom),baseX=Math.floor(t.x),baseY=Math.floor(t.y);
-    const fx=(t.x-baseX)*tileSize,fy=(t.y-baseY)*tileSize;
-    const coords=[];
-    const radius=Math.ceil(Math.max(w,h)/(2*tileSize))+2;
-    for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
-      const drawX=w/2+dx*tileSize-fx,drawY=h/2+dy*tileSize-fy;
-      if(drawX> w||drawY>h||drawX+tileSize<0||drawY+tileSize<0)continue;
-      const tile=getMapTile(tileZoom,baseX+dx,baseY+dy);if(tile)coords.push({tile,drawX,drawY});
-    }
-    // Do not stall a trip report for slow or unavailable network connections.
-    await Promise.race([Promise.allSettled(coords.map(o=>o.tile.promise)),new Promise(resolve=>setTimeout(resolve,4500))]);
-    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#090e17';ctx.fillRect(x,y,w,h);
-    for(let gy=0;gy<h;gy+=48){ctx.strokeStyle='#1e2d4477';ctx.beginPath();ctx.moveTo(x,y+gy);ctx.lineTo(x+w,y+gy);ctx.stroke();}
-    for(let gx=0;gx<w;gx+=48){ctx.strokeStyle='#1e2d4477';ctx.beginPath();ctx.moveTo(x+gx,y);ctx.lineTo(x+gx,y+h);ctx.stroke();}
-    let tileCount=0;
-    for(const o of coords){if(o.tile.loaded){try{ctx.drawImage(o.tile.img,x+o.drawX,y+o.drawY,tileSize,tileSize);tileCount++;}catch(_){}}}
-    const project=p=>{const a=latLonToTileCoords(p.lat,p.lon,tileZoom),n=2**tileZoom;
-      const deltaX=a.x-t.x-Math.round((a.x-t.x)/n)*n;
-      return {x:x+w/2+deltaX*tileSize,y:y+h/2+(a.y-t.y)*tileSize};};
-    if(route.length>1){
-      // Dark outline behind continuous speed-coloured track.
-      ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle='#06101b';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=9;
-      for(let i=1;i<route.length;i++)if(!route[i].breakBefore&&haversineKm(route[i-1].lat,route[i-1].lon,route[i].lat,route[i].lon)<1.2){const a=project(route[i-1]),b=project(route[i]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-      ctx.restore();
-      drawSoftRoute(ctx,route,project,6);
-      const first=project(route[0]),last=project(route[route.length-1]);
-      for(const [p,color,r]of [[first,COLORS.green,7],[last,COLORS.cyan,9]]){ctx.fillStyle='#05080d';ctx.beginPath();ctx.arc(p.x,p.y,r+3,0,TAU);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();}
-    }
-    ctx.restore();
-    ctx.fillStyle='#08101be9';ctx.fillRect(x+10,y+10,215,28);
-    ctx.fillStyle=COLORS.cyan;ctx.font='700 14px sans-serif';ctx.textAlign='left';ctx.fillText(`ROUTE • ${route.length} FIXES`,x+18,y+29);
-    ctx.textAlign='right';ctx.fillStyle='#cbd5e1';ctx.font='11px sans-serif';ctx.fillText(tileCount?'© OSM © CARTO':'MAP TILES UNAVAILABLE',x+w-14,y+h-15);
-  }
-  function drawGraph(ctx,samples,key,x,y,w,h,title,unit,color){
-    ctx.fillStyle='#0c131f';ctx.fillRect(x,y,w,h);
-    ctx.strokeStyle='#1e2d44';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
-    ctx.font='700 15px sans-serif';ctx.fillStyle=COLORS.cyan;ctx.textAlign='left';ctx.fillText(title,x+12,y+23);
-    let min=0,max=1;
-    for(const p of samples){const v=Number.isFinite(p[key])?p[key]:0;min=Math.min(min,v);max=Math.max(max,v);}
-    const range=Math.max(1,max-min),plotX=x+54,plotY=y+40,plotW=w-70,plotH=h-65;
-    ctx.font='11px sans-serif';ctx.fillStyle=COLORS.dim;
-    for(let i=0;i<=3;i++){
-      const v=max-(range*i/3),yy=plotY+plotH*i/3;
-      ctx.strokeStyle='#24344b';ctx.beginPath();ctx.moveTo(plotX,yy);ctx.lineTo(plotX+plotW,yy);ctx.stroke();
-      ctx.textAlign='right';ctx.fillText(`${v.toFixed(key==='speed'?0:1)}`,plotX-8,yy+4);
-    }
-    ctx.textAlign='right';ctx.fillStyle=COLORS.dim;ctx.fillText(unit,x+w-10,y+22);
-    if(!samples.length)return;
-    const t0=samples[0].t,t1=samples[samples.length-1].t;
-    const xy=p=>({x:plotX+plotW*(t1===t0?0:(p.t-t0)/(t1-t0)),y:plotY+plotH*(max-p[key])/range});
-    ctx.strokeStyle=color;ctx.lineWidth=2.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
-    samples.forEach((p,i)=>{const a=xy(p);if(i===0)ctx.moveTo(a.x,a.y);else ctx.lineTo(a.x,a.y);});ctx.stroke();
-    ctx.fillStyle=COLORS.dim;ctx.textAlign='left';ctx.font='10px sans-serif';
-    ctx.fillText('START',plotX,y+h-8);ctx.textAlign='right';ctx.fillText('END',plotX+plotW,y+h-8);
-  }
-  async function buildReport(snapshot){
-    const canvas=reportCanvas,ctx=reportCtx;
-    const W=960,H=1536;canvas.width=W;canvas.height=H;
-    ctx.fillStyle='#05080d';ctx.fillRect(0,0,W,H);
-    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0d1827');bg.addColorStop(1,'#05080d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-    ctx.textAlign='left';ctx.fillStyle=COLORS.cyan;ctx.font='800 35px sans-serif';ctx.fillText('AERO-DRIVE  /  TRIP SNAPSHOT',38,58);
-    const start=snapshot.startedAt||snapshot.savedAt,end=snapshot.savedAt;
-    ctx.fillStyle='#9db0c8';ctx.font='18px sans-serif';ctx.fillText(`${new Date(start).toLocaleString()}  —  ${new Date(end).toLocaleString()}`,40,89);
-    const data=[['DISTANCE',`${snapshot.tripKm.toFixed(2)} KM`],['PEAK SPEED',`${snapshot.peakSpeed} KM/H`],['PEAK G',`${snapshot.peakG.toFixed(2)} G`],['DURATION',`${Math.floor((end-start)/60000)}m ${Math.floor(((end-start)%60000)/1000)}s`]];
-    for(let i=0;i<4;i++){const x=40+i*220;ctx.fillStyle='#111d2e';ctx.fillRect(x,107,207,72);ctx.fillStyle=COLORS.dim;ctx.font='bold 13px sans-serif';ctx.fillText(data[i][0],x+12,129);ctx.fillStyle='#f0f4f8';ctx.font='bold 23px sans-serif';ctx.fillText(data[i][1],x+12,162);}
-    await reportBackgroundMap(ctx,40,200,880,510,snapshot.route,snapshot);
-    const legend=[['0–69 KM/H',COLORS.green],['70–119 KM/H',COLORS.amber],['120+ KM/H',COLORS.red]];
-    for(let i=0;i<legend.length;i++){const [label,color]=legend[i];ctx.fillStyle=color;ctx.fillRect(52+i*288,724,22,6);ctx.fillStyle='#d0dce9';ctx.font='bold 15px sans-serif';ctx.fillText(label,82+i*288,732);}
-    const samples=snapshot.history.length?snapshot.history:[{t:start,speed:snapshot.speedKmh,alt:snapshot.altitudeM,g:snapshot.peakG}];
-    drawGraph(ctx,samples,'speed',40,760,880,224,'GROUND SPEED','KM/H',COLORS.green);
-    drawGraph(ctx,samples,'alt',40,1000,880,224,'ELEVATION','M',COLORS.amber);
-    drawGraph(ctx,samples,'g',40,1240,880,224,'G-FORCE','G',COLORS.cyan);
-    ctx.fillStyle=COLORS.dim;ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('For information only • GPS may be inaccurate • Measurements are not certified instruments',480,1508);
-  }
-  function reportToBlob(){return new Promise(resolve=>reportCanvas.toBlob(resolve,'image/png'));}
-  async function shareReport(){
-    if(reportRendering)return;
-    const btn=$('shareReportBtn');btn.disabled=true;
-    try{
-      const blob=await reportToBlob();if(!blob)throw Error('Could not generate PNG');
-      const file=new File([blob],`AERO-DRIVE-Trip-${new Date(reportSnapshot?.savedAt||Date.now()).toISOString().replace(/[:.]/g,'-')}.png`,{type:'image/png'});
-      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-        try{await navigator.share({files:[file],title:'AERO-DRIVE Trip Report'});return;}catch(e){if(e.name==='AbortError')return;}
-      }
-      // Browser does not support file sharing: offer a local image download instead.
-      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }catch(e){alert(`Trip image unavailable: ${e.message}. Check CARTO CORS/network and browser image permissions.`);}
-    finally{btn.disabled=false;}
-  }
-  resizeCanvases();requestAnimationFrame(loop);
+(()=>{'use strict';
+// Replace only this constant if you need to rotate your CARTO credential.
+const CARTO_API_KEY='cb1_5qfn_1_10293b1a7aacae2a62d03bec';
+const SPEED_LIMITS={amber:70,red:120};
+const C={cyan:'#00e5ff',green:'#00e676',amber:'#ffab00',red:'#ff3d00',dim:'#7a8fa6'};
+const $=id=>document.getElementById(id);
+const canvas={pfd:$('pfdCanvas'),map:$('mapCanvas'),hsi:$('hsiCanvas'),g:$('gCanvas')};
+const ctx=Object.fromEntries(Object.entries(canvas).map(([k,v])=>[k,v.getContext('2d')]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rad=x=>x*Math.PI/180;
+const deg=x=>x*180/Math.PI;
+const wrap=x=>(x%360+360)%360;
+const speedColor=v=>v>=SPEED_LIMITS.red?C.red:v>=SPEED_LIMITS.amber?C.amber:C.green;
+const distance=(a,b,c,d)=>{const x=rad(c-a),y=rad(d-b),q=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 12742*Math.atan2(Math.sqrt(q),Math.sqrt(Math.max(0,1-q)));};
+const tileXY=(lat,lon,z)=>{lat=clamp(lat,-85.051128,85.051128);const n=2**z,r=rad(lat);return{x:(lon+180)/360*n,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};};
+const S={lat:3.1073,lon:101.6067,hasGps:false,accuracy:null,lastFix:0,lastCoords:null,speed:0,targetSpeed:0,alt:45,targetAlt:45,vsi:0,lastAlt:null,lastAltTime:0,heading:68,targetHeading:68,hasGpsCourse:false,rawBeta:0,rawGamma:0,attitude:{pitch:0,roll:0},zeroAttitude:{pitch:0,roll:0},pitch:0,roll:0,screenAngle:0,latG:0,longG:0,peakG:1,peakSpeed:0,trip:0,zoom:15,mapEnabled:true,demo:false,sensors:false,trail:[],telemetry:[],maxPoints:5000,lastTrailTime:0,lastTelemetryTime:0,segment:0,startedAt:Date.now(),wakeWanted:false,wakeLock:null};
+let watchId=null,demoTime=0,resizeTimer=null,layoutChanging=false,mapDirty=true,lastMapDraw=0;
+const cache=new Map(),CACHE_MAX=160;let reportTilesEnabled=true;
+function tile(z,x,y){const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;const key=`${z}/${x}/${y}`;if(cache.has(key)){const t=cache.get(key);cache.delete(key);cache.set(key,t);return t;}const entry={img:new Image(),ready:false,failed:false};entry.img.crossOrigin='anonymous';entry.img.onload=()=>{entry.ready=true;mapDirty=true;};entry.img.onerror=()=>{entry.failed=true;};const sub='abcd'[(x+y)%4];entry.img.src=`https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png?key=${encodeURIComponent(CARTO_API_KEY)}`;cache.set(key,entry);if(cache.size>CACHE_MAX)cache.delete(cache.keys().next().value);return entry;}
+function cssSize(c){const b=c.getBoundingClientRect();return{w:Math.max(0,b.width),h:Math.max(0,b.height)};}
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,2.5);for(const c of Object.values(canvas)){const {w,h}=cssSize(c);const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr));if(c.width!==width||c.height!==height){c.width=width;c.height=height;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);}}mapDirty=true;}
+function scheduleResize(){layoutChanging=true;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{requestAnimationFrame(()=>{resize();layoutChanging=false;mapDirty=true;});},150);}
+// Sensor samples continue during a resize; only costly map rendering pauses.
+window.addEventListener('resize',scheduleResize,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleResize,{passive:true});
+screen.orientation?.addEventListener?.('change',()=>{refreshScreenAngle();scheduleResize();});
+window.addEventListener('orientationchange',()=>{refreshScreenAngle();scheduleResize();});
+function screenAngle(){const n=screen.orientation?.angle??window.orientation??0;return ((Number(n)||0)%360+360)%360;}
+function refreshScreenAngle(){S.screenAngle=screenAngle();}
+refreshScreenAngle();
+// Gravity-based screen-axis attitude. A single physical reference frame is used for both CSS layouts.
+// alpha is intentionally excluded: it is yaw and does not directly determine gravity tilt.
+function attitudeFromEuler(beta,gamma,angle){const b=rad(beta),g=rad(gamma),a=rad(angle);
+ const gx=-Math.sin(g)*Math.cos(b),gy=Math.sin(b),gz=Math.cos(g)*Math.cos(b);
+ const sx=Math.cos(a)*gx-Math.sin(a)*gy,sy=Math.sin(a)*gx+Math.cos(a)*gy;
+ return{pitch:deg(Math.asin(clamp(sy,-1,1))),roll:deg(Math.atan2(-sx,gz))};}
+function currentAttitude(){return attitudeFromEuler(S.rawBeta,S.rawGamma,S.screenAngle);}
+function zero(){S.zeroAttitude=currentAttitude();$('zero').classList.add('active');setTimeout(()=>$('zero').classList.remove('active'),500);}
+function setGps(text,cls=''){$('gps').textContent=text;$('gps').className='gps '+cls;}
+function newSegment(){S.segment++;S.lastTrailTime=0;S.lastCoords=null;}
+function pushTelemetry(now=Date.now()){if(now-S.lastTelemetryTime<950)return;S.lastTelemetryTime=now;S.telemetry.push({t:now,speed:S.speed,alt:S.alt,g:Math.hypot(1,S.latG,S.longG)});if(S.telemetry.length>10000)S.telemetry.shift();}
+function record(lat,lon,speed,now=Date.now()){if(![lat,lon,speed].every(Number.isFinite)||speed<0)return;if(now-S.lastTrailTime<950)return;
+ const prev=S.trail.at(-1);if(prev&&prev.segment===S.segment){const km=distance(prev.lat,prev.lon,lat,lon);if(km<.003)return;if(km>.2||now-prev.time>30000)newSegment();}
+ S.trail.push({lat,lon,speed,time:now,segment:S.segment});S.lastTrailTime=now;if(S.trail.length>S.maxPoints)S.trail.shift();mapDirty=true;}
+function onPosition(pos){if(S.demo)return;const c=pos.coords,now=pos.timestamp||Date.now();if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return;
+ S.accuracy=Number.isFinite(c.accuracy)?c.accuracy:null;$('gpsAcc').textContent=S.accuracy===null?'--':Math.round(S.accuracy);
+ if(S.accuracy!==null&&S.accuracy>35){setGps('GPS: LOW ACC','wait');newSegment();return;}
+ S.lat=c.latitude;S.lon=c.longitude;S.hasGps=true;S.lastFix=Date.now();setGps('GPS: FIX');
+ const validSpeed=Number.isFinite(c.speed)&&c.speed>=0;
+ if(validSpeed){S.targetSpeed=c.speed*3.6;S.peakSpeed=Math.max(S.peakSpeed,S.targetSpeed);$('peakSpeed').textContent=Math.round(S.peakSpeed);}else{S.targetSpeed=0;}
+ if(Number.isFinite(c.altitude)){S.targetAlt=c.altitude;if(S.lastAlt!==null){const dt=(now-S.lastAltTime)/1000;if(dt>.5&&dt<60)S.vsi=.7*S.vsi+.3*((c.altitude-S.lastAlt)/dt);}S.lastAlt=c.altitude;S.lastAltTime=now;}
+ if(Number.isFinite(c.heading)&&c.heading>=0&&validSpeed&&S.targetSpeed>=5){S.targetHeading=wrap(c.heading);S.hasGpsCourse=true;}else if(S.targetSpeed<5){S.hasGpsCourse=false;}
+ if(S.lastCoords){const km=distance(S.lastCoords.lat,S.lastCoords.lon,c.latitude,c.longitude),dt=(now-S.lastCoords.time)/1000;
+ if(km>=.003&&km<.2&&dt>0&&km/(dt/3600)<350){S.trip+=km;$('tripDist').textContent=S.trip.toFixed(1);}else if(km>=.2||dt>30)newSegment();}
+ S.lastCoords={lat:c.latitude,lon:c.longitude,time:now};record(c.latitude,c.longitude,validSpeed?c.speed*3.6:S.speed,now);pushTelemetry(now);mapDirty=true;
+}
+function onOrientation(e){if(S.demo)return;if(Number.isFinite(e.beta))S.rawBeta=e.beta;if(Number.isFinite(e.gamma))S.rawGamma=e.gamma;
+ // webkitCompassHeading describes the physical phone's top edge; compensate only this
+ // compass fallback for the screen's top edge. GPS course never gets a 90° offset.
+ if(Number.isFinite(e.webkitCompassHeading)&&!S.hasGpsCourse){S.targetHeading=wrap(e.webkitCompassHeading-S.screenAngle);}}
+function onMotion(e){if(S.demo)return;const a=e.acceleration;if(!a)return;const x=Number.isFinite(a.x)?a.x/9.81:0,z=Number.isFinite(a.z)?a.z/9.81:0;S.latG=.8*S.latG+.2*x;S.longG=.8*S.longG+.2*z;S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2);}
+async function ensureWake(){if(!S.wakeWanted||document.hidden||!navigator.wakeLock)return;try{S.wakeLock=await navigator.wakeLock.request('screen');S.wakeLock.addEventListener('release',()=>{S.wakeLock=null;}, {once:true});}catch(err){$('awake').title='Wake Lock unavailable in this browser';}}
+async function toggleWake(){S.wakeWanted=!S.wakeWanted;if(S.wakeWanted)await ensureWake();else{try{await S.wakeLock?.release();}catch(_){}S.wakeLock=null;}$('awake').textContent=S.wakeWanted?'AWAKE: ON':'AWAKE: OFF';$('awake').classList.toggle('active',S.wakeWanted);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureWake();});
+async function start(demo){$('overlay').classList.add('hidden');resize();if(demo){setDemo(true);return;}if(S.sensors)return;S.sensors=true;
+ // On iOS, the permission request is initiated directly within the click handler.
+ const sensors=[['DeviceOrientationEvent','deviceorientation',onOrientation],['DeviceMotionEvent','devicemotion',onMotion]];
+ const pending=sensors.map(async([name,event,fn])=>{const T=window[name];if(!T)return;try{const res=typeof T.requestPermission==='function'?await T.requestPermission():'granted';if(res==='granted')window.addEventListener(event,fn);}catch(_){}});
+ await Promise.all(pending);
+ if(navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPosition,()=>{if(!S.demo)setGps('GPS: NO SIGNAL','error');},{enableHighAccuracy:true,maximumAge:500,timeout:12000});}else setGps('GPS: UNSUPPORTED','error');
+}
+function setDemo(on){if(S.demo===on)return;S.demo=on;newSegment();S.lastAlt=null;S.lastAltTime=0;S.vsi=0;
+ if(on){S.lat=3.1073;S.lon=101.6067;S.hasGps=false;S.targetHeading=68;S.heading=68;S.speed=S.targetSpeed=56;S.targetAlt=S.alt=45;demoTime=0;setGps('SIM: ACTIVE','wait');$('gpsAcc').textContent='--';}else{S.hasGpsCourse=false;S.targetSpeed=0;setGps('GPS: ACQUIRING','wait');}
+ $('simToggle').textContent=on?'SIM: ON':'SIM: OFF';$('simToggle').classList.toggle('demo',on);mapDirty=true;}
+function resetTrip(){S.trip=0;S.peakSpeed=0;S.peakG=1;S.trail=[];S.telemetry=[];S.startedAt=Date.now();S.lastTrailTime=0;S.lastTelemetryTime=0;S.segment=0;S.lastCoords=null;$('tripDist').textContent='0.0';$('peakSpeed').textContent='0';$('peakG').textContent='1.00';mapDirty=true;}
+$('start').addEventListener('click',()=>start(false));$('startDemo').addEventListener('click',()=>start(true));$('zero').addEventListener('click',zero);
+$('simToggle').addEventListener('click',()=>setDemo(!S.demo));$('reset').addEventListener('click',resetTrip);$('awake').addEventListener('click',toggleWake);
+$('mapToggle').addEventListener('click',()=>{S.mapEnabled=!S.mapEnabled;$('mapToggle').textContent=S.mapEnabled?'MAP: ON':'MAP: OFF';$('mapToggle').classList.toggle('active',S.mapEnabled);$('zoom').classList.toggle('hidden',!S.mapEnabled);mapDirty=true;});
+function zoom(d){S.zoom=clamp(S.zoom+d,11,18);$('zoomLabel').textContent='Z'+S.zoom;mapDirty=true;}$('plus').addEventListener('click',()=>zoom(1));$('minus').addEventListener('click',()=>zoom(-1));
+function update(dt){if(S.demo){demoTime+=dt;S.targetSpeed=95+46*Math.sin(demoTime*.16);S.targetAlt=45+14*Math.sin(demoTime*.11);S.vsi=1.54*Math.cos(demoTime*.11);S.targetHeading=wrap(68+32*Math.sin(demoTime*.13));const km=S.speed/3600*dt,hd=rad(S.heading);S.lat+=km/111.32*Math.cos(hd);S.lon+=km/(111.32*Math.max(.05,Math.cos(rad(S.lat))))*Math.sin(hd);S.trip+=km;$('tripDist').textContent=S.trip.toFixed(1);record(S.lat,S.lon,S.speed);const r=8.5*Math.sin(demoTime*.55),p=3.2*Math.cos(demoTime*.35);S.roll+=(r-S.roll)*Math.min(1,dt*8);S.pitch+=(p-S.pitch)*Math.min(1,dt*8);S.latG=-r/22;S.longG=.18*Math.cos(demoTime*.4);S.peakG=Math.max(S.peakG,Math.hypot(1,S.latG,S.longG));$('peakG').textContent=S.peakG.toFixed(2);}
+ else{const a=currentAttitude();S.attitude=a;const dp=clamp(a.pitch-S.zeroAttitude.pitch,-30,30),dr=clamp(((a.roll-S.zeroAttitude.roll+540)%360)-180,-45,45);S.pitch+=(dp-S.pitch)*Math.min(1,dt*10);S.roll+=(dr-S.roll)*Math.min(1,dt*10);if(S.hasGps&&Date.now()-S.lastFix>10000){S.targetSpeed=0;S.hasGpsCourse=false;setGps('GPS: STALE','wait');}}
+ S.speed+=(S.targetSpeed-S.speed)*Math.min(1,dt*9);S.alt+=(S.targetAlt-S.alt)*Math.min(1,dt*9);const d=((S.targetHeading-S.heading+540)%360)-180;S.heading=wrap(S.heading+d*Math.min(1,dt*8));if(S.demo){S.peakSpeed=Math.max(S.peakSpeed,S.speed);$('peakSpeed').textContent=Math.round(S.peakSpeed);}pushTelemetry();}
+function tape(c,x,w,h,value,left){const cy=h/2,ppu=3,step=10;c.save();c.beginPath();c.rect(x,0,w,h);c.clip();c.fillStyle='#070b12d9';c.fillRect(x,0,w,h);c.strokeStyle='#ffffff44';c.lineWidth=1;c.beginPath();c.moveTo(left?x+w-1:x+1,0);c.lineTo(left?x+w-1:x+1,h);c.stroke();c.font='700 10px Arial';c.textAlign=left?'right':'left';c.textBaseline='middle';for(let v=Math.floor(value/step)*step-60;v<=value+60;v+=step){const y=cy-(v-value)*ppu;if(y<0||y>h)continue;c.strokeStyle=left?speedColor(v):'#ffffff99';c.fillStyle=left?speedColor(v):'#d3e0f0';c.beginPath();c.moveTo(left?x+w-13:x,y);c.lineTo(left?x+w:x+13,y);c.stroke();c.fillText(String(v),left?x+w-16:x+16,y);}c.fillStyle='#07121d';c.strokeStyle=left?speedColor(value):C.cyan;c.lineWidth=2;c.fillRect(x,cy-18,w,36);c.strokeRect(x,cy-18,w,36);c.fillStyle=left?speedColor(value):C.cyan;c.font='800 15px Arial';c.textAlign='center';c.fillText(String(Math.round(value)),x+w/2,cy+1);c.fillStyle=C.dim;c.font='700 8px Arial';c.fillText(left?'KM/H':'M ALT',x+w/2,cy+27);c.restore();}
+function drawPfd(){const {w,h}=cssSize(canvas.pfd);if(w<1||h<1)return;const c=ctx.pfd,cx=w/2,cy=h/2;c.clearRect(0,0,w,h);c.save();c.translate(cx,cy);c.rotate(-rad(S.roll));const o=S.pitch*h/46;let gr=c.createLinearGradient(0,-h,0,o);gr.addColorStop(0,'#0a254d');gr.addColorStop(1,'#1d6ce0');c.fillStyle=gr;c.fillRect(-w*2,-h*2,w*4,h*2+o);gr=c.createLinearGradient(0,o,0,h);gr.addColorStop(0,'#734b2c');gr.addColorStop(1,'#362010');c.fillStyle=gr;c.fillRect(-w*2,o,w*4,h*2);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-w*2,o);c.lineTo(w*2,o);c.stroke();c.font='600 10px Arial';c.textBaseline='middle';for(let a=-20;a<=20;a+=5){if(!a)continue;const y=o-a*h/46;if(Math.abs(y)>h*.43)continue;const len=a%10===0?30:16;c.strokeStyle='#ffffffe0';c.beginPath();c.moveTo(-len,y);c.lineTo(len,y);c.stroke();if(a%10===0){c.textAlign='right';c.fillStyle='#fff';c.fillText((a>0?'+':'')+a,-len-5,y);c.textAlign='left';c.fillText((a>0?'+':'')+a,len+5,y);}}c.restore();const r=Math.min(w*.31,h*.39);c.save();c.translate(cx,cy);c.strokeStyle='#ffffffbb';c.lineWidth=1.5;c.beginPath();c.arc(0,0,r,rad(-135),rad(-45));c.stroke();for(const a of [-45,-30,-20,-10,0,10,20,30,45]){const q=rad(a-90),len=a%30===0?8:5;c.beginPath();c.moveTo(Math.cos(q)*r,Math.sin(q)*r);c.lineTo(Math.cos(q)*(r+len),Math.sin(q)*(r+len));c.stroke();}c.rotate(-rad(S.roll));c.fillStyle=C.cyan;c.beginPath();c.moveTo(0,-r+2);c.lineTo(-6,-r+11);c.lineTo(6,-r+11);c.fill();c.restore();c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=3;c.beginPath();c.moveTo(cx-46,cy);c.lineTo(cx-16,cy);c.lineTo(cx-16,cy+7);c.moveTo(cx+46,cy);c.lineTo(cx+16,cy);c.lineTo(cx+16,cy+7);c.stroke();c.beginPath();c.arc(cx,cy,3.5,0,2*Math.PI);c.fill();c.fillStyle='#070b12c2';c.fillRect(cx-80,h-26,160,20);c.fillStyle=C.cyan;c.textAlign='center';c.font='700 10px Arial';c.fillText(`PITCH ${S.pitch>=0?'+':''}${S.pitch.toFixed(1)}° ROLL ${S.roll.toFixed(1)}°`,cx,h-13);tape(c,0,60,h,S.speed,true);tape(c,w-60,60,h,S.alt,false);}
+function drawHsi(){const {w,h}=cssSize(canvas.hsi);if(w<1||h<1)return;const c=ctx.hsi,cx=w/2,cy=h/2+6,r=Math.max(19,Math.min(w*.43,h*.39));c.clearRect(0,0,w,h);c.fillStyle='#07111d';c.fillRect(0,0,w,h);c.fillStyle='#061524';c.strokeStyle=C.cyan;c.lineWidth=1.3;c.fillRect(cx-30,4,60,21);c.strokeRect(cx-30,4,60,21);c.fillStyle=C.cyan;c.font='800 13px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(String(Math.round(S.heading)%360).padStart(3,'0')+'°',cx,15);c.save();c.translate(cx,cy);c.rotate(-rad(S.heading));c.strokeStyle='#00e5ff77';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();for(let d=0;d<360;d+=10){const a=rad(d-90),major=d%30===0,len=major?9:4;c.strokeStyle=major?'#fff':'#ffffff88';c.beginPath();c.moveTo(Math.cos(a)*(r-len),Math.sin(a)*(r-len));c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.stroke();if(major){c.save();c.translate(Math.cos(a)*(r-19),Math.sin(a)*(r-19));c.rotate(rad(d));c.fillStyle=d===0?C.red:C.cyan;c.font='700 10px Arial';c.textAlign='center';c.fillText(({0:'N',90:'E',180:'S',270:'W'})[d]||d/10,0,0);c.restore();}}c.restore();c.strokeStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-8);c.lineTo(cx,cy+12);c.moveTo(cx-9,cy+4);c.lineTo(cx+9,cy+4);c.stroke();c.fillStyle=C.red;c.beginPath();c.moveTo(cx,cy-r-6);c.lineTo(cx-6,cy-r+5);c.lineTo(cx+6,cy-r+5);c.fill();c.textAlign='center';c.fillStyle=C.dim;c.font='700 8px Arial';c.fillText('BEARING',cx,h-7);}
+function tileSurface(c,center,z,cx,cy,w,h,alpha=1){if(!reportTilesEnabled)return;const n=2**z,bx=Math.floor(center.x),by=Math.floor(center.y),fx=(center.x-bx)*256,fy=(center.y-by)*256;const radius=Math.ceil(Math.hypot(w,h)/512)+1;c.save();c.globalAlpha=alpha;for(let dx=-radius;dx<=radius;dx++){for(let dy=-radius;dy<=radius;dy++){const t=tile(z,bx+dx,by+dy);if(t?.ready)try{c.drawImage(t.img,cx+dx*256-fx,cy+dy*256-fy,256,256);}catch(_){}}}c.restore();}
+function drawRoute(c,points,project,width=4,glow=5){if(points.length<2)return;c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.shadowBlur=glow;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(a.segment!==b.segment||b.time-a.time>30000||distance(a.lat,a.lon,b.lat,b.lon)>.2)continue;const p=project(a),q=project(b),prev=points[i-2],next=points[i+1];if(!p||!q||Math.abs(p.x-q.x)>20000)continue;
+ // Each coloured segment shares the real GPS endpoints with adjacent segments.
+ // Midpoint-quadratic smoothing keeps round joins while honouring GPS gaps.
+ const u=prev&&prev.segment===a.segment&&a.time-prev.time<=30000?project(prev):null;
+ const v=next&&next.segment===b.segment&&next.time-b.time<=30000?project(next):null;
+ const tx1=u?(q.x-u.x)/6:0,ty1=u?(q.y-u.y)/6:0,tx2=v?(v.x-p.x)/6:0,ty2=v?(v.y-p.y)/6:0;
+ const color=speedColor(b.speed);c.strokeStyle=color;c.shadowColor=color;c.beginPath();c.moveTo(p.x,p.y);c.bezierCurveTo(p.x+tx1,p.y+ty1,q.x-tx2,q.y-ty2,q.x,q.y);c.stroke();}c.restore();}
+function drawMap(){const {w,h}=cssSize(canvas.map);if(w<1||h<1)return;const c=ctx.map,cx=w/2,cy=h/2,center=tileXY(S.lat,S.lon,S.zoom);c.clearRect(0,0,w,h);c.fillStyle='#071321';c.fillRect(0,0,w,h);if(!S.mapEnabled){c.font='11px Arial';c.textAlign='center';c.fillStyle=C.dim;c.fillText('MAP OFF',cx,cy);return;}c.save();c.translate(cx,cy);c.rotate(-rad(S.heading));tileSurface(c,center,S.zoom,0,0,w,h,.8);
+ const world=2**S.zoom*256;const proj=p=>{const q=tileXY(p.lat,p.lon,S.zoom);let dx=(q.x-center.x)*256;if(dx>world/2)dx-=world;if(dx<-world/2)dx+=world;return{x:dx,y:(q.y-center.y)*256};};
+ // Skip points far outside the map to reduce per-frame stroke workload.
+ const visible=S.trail.filter(p=>{const q=proj(p);return Math.abs(q.x)<Math.hypot(w,h)&&Math.abs(q.y)<Math.hypot(w,h);});drawRoute(c,visible,proj,4,4);c.restore();
+ const gradient=c.createRadialGradient(cx,cy,Math.min(w,h)*.1,cx,cy,Math.max(w,h)*.7);gradient.addColorStop(0,'#070c1400');gradient.addColorStop(1,'#070c14b9');c.fillStyle=gradient;c.fillRect(0,0,w,h);c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-10);c.lineTo(cx-6,cy+8);c.lineTo(cx+6,cy+8);c.closePath();c.stroke();c.fillStyle=C.dim;c.font='8px Arial';c.fillText('© OpenStreetMap © CARTO',5,h-5);}
+function drawG(){const {w,h}=cssSize(canvas.g);if(w<1||h<1)return;const c=ctx.g,cx=w/2,cy=h/2+5,r=Math.min(w,h)*.36;c.clearRect(0,0,w,h);c.fillStyle=C.dim;c.font='700 9px Arial';c.fillText('G-METER',6,12);c.strokeStyle='#ffffff33';c.lineWidth=1;for(const s of [.5,1]){c.beginPath();c.arc(cx,cy,r*s,0,2*Math.PI);c.stroke();}c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();const x=cx+clamp(S.latG,-1.2,1.2)*r,y=cy-clamp(S.longG,-1.2,1.2)*r;c.fillStyle='#00e5ff44';c.beginPath();c.arc(x,y,9,0,2*Math.PI);c.fill();c.fillStyle=C.cyan;c.beginPath();c.arc(x,y,4.5,0,2*Math.PI);c.fill();}
+// Trip snapshot uses a COPY of the data. Recording keeps running until RST / page close.
+const rc=$('reportCanvas'),rctx=rc.getContext('2d');let snapshot=null;
+function text(c,t,x,y,size=22,color='#ecf5ff',bold=false,align='left'){c.fillStyle=color;c.font=`${bold?'800':'500'} ${size}px Arial`;c.textAlign=align;c.fillText(String(t),x,y);}
+function rounded(c,x,y,w,h,r=14,fill='#0c131f'){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();c.strokeStyle='#1e2d44';c.lineWidth=2;c.stroke();}
+function fmtTime(t){return new Date(t).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function chart(c,points,key,x,y,w,h,title,color,maxFixed){rounded(c,x,y,w,h);text(c,title,x+20,y+34,24,C.cyan,true);const left=x+55,right=x+w-27,top=y+62,bottom=y+h-40;let vals=points.map(p=>p[key]).filter(Number.isFinite);if(!vals.length){text(c,'No telemetry samples yet',x+w/2,y+h/2,19,C.dim,false,'center');return;}let lo=Math.min(...vals),hi=Math.max(...vals);if(key==='speed'){lo=0;hi=Math.max(SPEED_LIMITS.red+20,hi);}else if(key==='g'){lo=0;hi=Math.max(2,hi);}else if(maxFixed){hi=Math.max(hi,lo+maxFixed);}if(hi-lo<.01)hi=lo+1;
+ c.strokeStyle='#28384d';c.lineWidth=1;for(let i=0;i<=3;i++){const yy=top+(bottom-top)*i/3;c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();text(c,(hi-(hi-lo)*i/3).toFixed(key==='g'?1:0),x+42,yy+6,15,C.dim,false,'right');}
+ const t0=points[0].t,t1=Math.max(t0+1,points.at(-1).t);const px=p=>left+(right-left)*(p.t-t0)/(t1-t0),py=p=>bottom-(p[key]-lo)*(bottom-top)/(hi-lo);
+ c.lineCap='round';c.lineJoin='round';c.lineWidth=3.5;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];c.strokeStyle=key==='speed'?speedColor(b.speed):color;c.beginPath();c.moveTo(px(a),py(a));c.lineTo(px(b),py(b));c.stroke();}if(points.length===1){c.fillStyle=color;c.beginPath();c.arc(px(points[0]),py(points[0]),4,0,2*Math.PI);c.fill();}
+ text(c,'0 min',left,bottom+23,15,C.dim);text(c,`${Math.round((t1-t0)/60000)} min`,right,bottom+23,15,C.dim,false,'right');}
+function fittedMap(points,w,h){if(!points.length)return{z:12,center:tileXY(S.lat,S.lon,12)};let best=null;for(let z=18;z>=2;z--){const world=2**z,base=tileXY(points[0].lat,points[0].lon,z).x;const xs=[],ys=[];for(const p of points){const t=tileXY(p.lat,p.lon,z);let x=t.x;while(x-base>world/2)x-=world;while(x-base< -world/2)x+=world;xs.push(x);ys.push(t.y);}const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);best={z,center:{x:(x0+x1)/2,y:(y0+y1)/2}};if((x1-x0)*256<=w*.85&&(y1-y0)*256<=h*.78)break;}return best;}
+function drawSnapshot(data){const c=rctx,W=rc.width;c.clearRect(0,0,W,rc.height);c.fillStyle='#070b12';c.fillRect(0,0,W,rc.height);c.fillStyle=C.cyan;c.fillRect(0,0,W,9);text(c,'AERO-DRIVE',45,67,43,C.cyan,true);text(c,'TRIP SNAPSHOT • by AFH',45,105,23,'#cbd9e7',true);text(c,fmtTime(data.saved),955,71,20,C.dim,false,'right');
+ rounded(c,35,130,930,155);const d=(data.saved-data.startedAt)/1000;const metrics=[['TRIP DIST',data.trip.toFixed(1)+' km'],['DURATION',`${Math.floor(d/3600)}h ${Math.floor(d/60)%60}m`],['PEAK SPEED',Math.round(data.peakSpeed)+' km/h'],['PEAK G',data.peakG.toFixed(2)+' G']];metrics.forEach(([label,value],i)=>{const xx=54+i*230;text(c,label,xx,178,17,C.dim,true);text(c,value,xx,229,29,i===2?speedColor(data.peakSpeed):C.cyan,true);});
+ rounded(c,35,309,930,615);text(c,'ROUTE • NORTH UP',55,352,25,C.cyan,true);text(c,'START → END',944,353,16,C.dim,false,'right');const x=65,y=375,w=870,h=475;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle='#0a1a29';c.fillRect(x,y,w,h);const fit=fittedMap(data.trail,w,h);tileSurface(c,fit.center,fit.z,x+w/2,y+h/2,w,h,.75);
+ const world=2**fit.z*256,project=p=>{const t=tileXY(p.lat,p.lon,fit.z);let dx=(t.x-fit.center.x)*256;if(dx>world/2)dx-=world;if(dx<-world/2)dx+=world;return{x:x+w/2+dx,y:y+h/2+(t.y-fit.center.y)*256};};drawRoute(c,data.trail,project,6,2);if(data.trail.length){const a=project(data.trail[0]),b=project(data.trail.at(-1));for(const [pt,label,col]of[[a,'A',C.green],[b,'B',C.red]]){c.fillStyle=col;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.arc(pt.x,pt.y,11,0,2*Math.PI);c.fill();c.stroke();text(c,label,pt.x,pt.y-18,19,'#fff',true,'center');}}else{text(c,'No recorded GPS route yet',x+w/2,y+h/2,23,C.dim,false,'center');}c.restore();text(c,'GREEN 0–69 km/h',65,894,16,C.green,true);text(c,'AMBER 70–119 km/h',351,894,16,C.amber,true);text(c,'RED 120+ km/h',705,894,16,C.red,true);
+ chart(c,data.telemetry,'speed',35,947,930,270,'SPEED • km/h',C.green);
+ chart(c,data.telemetry,'alt',35,1235,930,270,'ELEVATION • metres',C.cyan,5);
+ chart(c,data.telemetry,'g',35,1523,930,270,'G-FORCE',C.amber);
+ text(c,'© OpenStreetMap contributors  •  © CARTO     |     Snapshot preserves recorded GPS segments',500,1823,15,C.dim,false,'center');}
+function copySnapshot(){return{saved:Date.now(),startedAt:S.startedAt,trip:S.trip,peakSpeed:S.peakSpeed,peakG:S.peakG,trail:S.trail.map(p=>({...p})),telemetry:S.telemetry.map(p=>({...p}))};}
+function saveTrip(){snapshot=copySnapshot();drawSnapshot(snapshot);$('report').classList.remove('hidden');}
+$('save').addEventListener('click',saveTrip);$('closeReport').addEventListener('click',()=>$('report').classList.add('hidden'));
+function blobOf(canvas){return new Promise((ok,no)=>{try{canvas.toBlob(b=>b?ok(b):no(new Error('Image export unavailable')),'image/png');}catch(e){no(e);}});}
+async function shareTrip(){if(!snapshot)return;const btn=$('share');btn.disabled=true;btn.textContent='PREPARING…';try{drawSnapshot(snapshot);let blob;try{blob=await blobOf(rc);}catch(err){ // CORS fallback: disable tile backgrounds and export the same route/graphs.
+ reportTilesEnabled=false;try{drawSnapshot(snapshot);blob=await blobOf(rc);}finally{reportTilesEnabled=true;}}
+ const name=`AERO-DRIVE-${new Date(snapshot.saved).toISOString().slice(0,10)}.png`;
+ const file=new File([blob],name,{type:'image/png'});
+ if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'AERO-DRIVE TRIP SNAPSHOT'});return;}catch(e){if(e.name==='AbortError')return;}}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }catch(err){alert('Could not export the snapshot: '+err.message);}finally{btn.disabled=false;btn.textContent='SHARE';}}
+$('share').addEventListener('click',shareTrip);
+let last=performance.now();function frame(now){const dt=clamp((now-last)/1000,0,.1);last=now;update(dt);drawPfd();drawHsi();drawG();if(!layoutChanging&&(mapDirty||now-lastMapDraw>250)){drawMap();mapDirty=false;lastMapDraw=now;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+resize();
 })();
-
 </script>
 </body>
 </html>
-based on code above, advise what to add and where, for breadcrumb trail feature color coded to speed (0-89 green, 90-129 amber, 130+ red)
